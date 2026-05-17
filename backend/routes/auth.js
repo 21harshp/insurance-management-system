@@ -99,6 +99,7 @@ router.post('/login', async (req, res) => {
                 id: user._id,
                 userId: user.userId,
                 role: user.role,
+                name: user.name,
                 packageStartDate: user.packageStartDate,
                 packageEndDate: user.packageEndDate,
                 planWarning: shouldShowPlanWarning

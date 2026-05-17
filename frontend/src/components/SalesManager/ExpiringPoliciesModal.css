@@ -1,0 +1,17 @@
+.sm-expiring-modal-body {
+    max-height: min(70vh, 520px);
+    overflow-y: auto;
+}
+
+.sm-expiring-empty {
+    margin: 0;
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.sm-expiring-table th:last-child,
+.sm-expiring-table td:last-child {
+    text-align: right;
+    white-space: nowrap;
+}

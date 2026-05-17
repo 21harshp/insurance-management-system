@@ -305,22 +305,28 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                             </div>
                         )}
                         */}
-                        {formData.policyCopyLink && (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
-                                <a href={formData.policyCopyLink} target="_blank" rel="noopener noreferrer" style={{ color: '#4f46e5', textDecoration: 'underline' }}>
-                                    🔗 View uploaded file on Google Drive
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'stretch' }}>
+                            <input
+                                type="url"
+                                name="policyCopyLink"
+                                className="form-input"
+                                value={formData.policyCopyLink}
+                                onChange={handleChange}
+                                placeholder="Paste a Google Drive / URL link manually"
+                                style={{ fontSize: '13px', flex: 1 }}
+                            />
+                            {formData.policyCopyLink?.trim() && (
+                                <a
+                                    href={formData.policyCopyLink.trim()}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="btn btn-outline btn-sm"
+                                    style={{ flexShrink: 0, alignSelf: 'stretch', display: 'inline-flex', alignItems: 'center' }}
+                                >
+                                    View
                                 </a>
-                            </div>
-                        )}
-                        <input
-                            type="url"
-                            name="policyCopyLink"
-                            className="form-input"
-                            value={formData.policyCopyLink}
-                            onChange={handleChange}
-                            placeholder="Paste a Google Drive / URL link manually"
-                            style={{ fontSize: '13px' }}
-                        />
+                            )}
+                        </div>
                     </div>
                 </div>
 

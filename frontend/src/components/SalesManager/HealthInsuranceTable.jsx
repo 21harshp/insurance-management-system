@@ -262,14 +262,16 @@ const HealthInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
                                                 >
                                                     {expandedRow === policy._id ? 'Hide' : 'Details'}
                                                 </button>
-                                                <a
-                                                    href={policy.policyCopyLink}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="btn btn-sm btn-outline"
-                                                >
-                                                    View
-                                                </a>
+                                                {policy.policyCopyLink?.trim() && (
+                                                    <a
+                                                        href={policy.policyCopyLink.trim()}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="btn btn-sm btn-outline"
+                                                    >
+                                                        View
+                                                    </a>
+                                                )}
                                                 {shouldShowRenewButton(policy.policyEndDate) && (
                                                     <button
                                                         className="btn btn-sm btn-accent"

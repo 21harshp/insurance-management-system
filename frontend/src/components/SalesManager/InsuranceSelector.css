@@ -1,66 +1,155 @@
 .insurance-selector {
     display: flex;
-    gap: 0.5rem;
-    background: var(--bg-secondary);
-    padding: 0.375rem;
+    gap: 0.25rem;
+    background: var(--bg-tertiary);
+    padding: 0.25rem;
     border-radius: var(--radius-lg);
     border: 1px solid var(--border-color);
     width: 100%;
 }
 
+.insurance-selector--navbar {
+    width: auto;
+    max-width: 100%;
+    background: rgba(241, 245, 249, 0.85);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
 .selector-btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     flex: 1;
-    padding: 0.625rem 1.25rem;
+    padding: 0.5rem 1rem;
     background: transparent;
     border: none;
-    border-radius: var(--radius-md);
+    border-radius: calc(var(--radius-md) + 2px);
     color: var(--text-secondary);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
+    font-family: inherit;
     cursor: pointer;
-    transition: all var(--transition-base);
+    transition:
+        background var(--transition-fast),
+        color var(--transition-fast),
+        box-shadow var(--transition-fast);
     white-space: nowrap;
 }
 
-.selector-btn:hover {
-    background: var(--bg-hover);
+.insurance-selector--navbar .selector-btn {
+    flex: 0 1 auto;
+    padding: 0.5rem 0.875rem;
+}
+
+.selector-btn:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.7);
     color: var(--text-primary);
 }
 
 .selector-btn.active {
-    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-    color: white;
-    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+    background: #fff;
+    color: var(--primary-dark);
+    box-shadow:
+        0 1px 3px rgba(15, 23, 42, 0.08),
+        0 0 0 1px rgba(99, 102, 241, 0.12);
 }
 
-.selector-icon {
-    font-size: 1.125rem;
+.selector-btn.active .selector-icon-wrap {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+}
+
+.selector-icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background: rgba(99, 102, 241, 0.08);
+    color: var(--primary);
+    flex-shrink: 0;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.selector-btn:not(.active) .selector-icon-wrap {
+    background: rgba(100, 116, 139, 0.1);
+    color: var(--text-muted);
+}
+
+.selector-svg {
+    width: 16px;
+    height: 16px;
+}
+
+.selector-label--full {
+    display: inline;
+}
+
+.selector-label--short {
+    display: none;
+}
+
+.insurance-selector--navbar .selector-label--full {
+    display: inline;
+}
+
+.insurance-selector--navbar .selector-label--short {
+    display: none;
+}
+
+@media (max-width: 1100px) {
+    .insurance-selector--navbar .selector-label--full {
+        display: none;
+    }
+
+    .insurance-selector--navbar .selector-label--short {
+        display: inline;
+    }
+
+    .insurance-selector--navbar .selector-btn {
+        padding: 0.5rem 0.625rem;
+    }
 }
 
 @media (max-width: 768px) {
-    .selector-btn {
-        padding: 0.5rem 0.75rem;
-        font-size: 0.8125rem;
+    .insurance-selector--navbar {
+        width: 100%;
+    }
+
+    .insurance-selector--navbar .selector-btn {
+        flex: 1;
+        padding: 0.5rem 0.375rem;
+        font-size: 0.75rem;
+        gap: 0.375rem;
+    }
+
+    .insurance-selector--navbar .selector-icon-wrap {
+        width: 26px;
+        height: 26px;
+    }
+
+    .selector-svg {
+        width: 14px;
+        height: 14px;
     }
 }
 
 @media (max-width: 480px) {
     .insurance-selector {
-        padding: 0.25rem;
-        gap: 0.25rem;
+        padding: 0.2rem;
+        gap: 0.2rem;
     }
 
     .selector-btn {
-        padding: 0.5rem 0.375rem;
-        font-size: 0.75rem;
+        padding: 0.45rem 0.35rem;
+        font-size: 0.7rem;
         gap: 0.25rem;
     }
 
-    .selector-icon {
-        font-size: 1rem;
+    .selector-icon-wrap {
+        width: 24px;
+        height: 24px;
     }
 }
