@@ -74,4 +74,17 @@ export const uploadAPI = {
     },
 };
 
+// Document Field Extraction API (Gemini AI)
+export const extractAPI = {
+    extractFields: (file, insuranceType) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('insuranceType', insuranceType);
+        return api.post('/extract/document', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+            timeout: 60000, // 60 second timeout for AI processing
+        });
+    },
+};
+
 export default api;

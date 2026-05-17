@@ -3,6 +3,7 @@ import { lifeInsuranceAPI } from '../../services/api';
 import { uploadAPI } from '../../services/api';
 import { successMessage, errorMessage } from '../../utils/message';
 import DateInput from '../Common/DateInput';
+import DocumentAutoFill from '../Common/DocumentAutoFill';
 
 const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) => {
     const [formData, setFormData] = useState({
@@ -60,6 +61,18 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
             }
         }
     }, [editingPolicy]);
+
+    const handleAutoFill = (fields) => {
+        setFormData((prev) => {
+            const updated = { ...prev };
+            for (const [key, value] of Object.entries(fields)) {
+                if (value !== '' && value !== 0 && value !== null && value !== undefined && key in updated) {
+                    updated[key] = String(value);
+                }
+            }
+            return updated;
+        });
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -163,6 +176,12 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
 
     return (
         <div>
+            {formMode === 'create' && (
+                <DocumentAutoFill
+                    insuranceType="life"
+                    onFieldsExtracted={handleAutoFill}
+                />
+            )}
             <form onSubmit={handleSubmit}>
                 <div className="form-group">
                     <label className="form-label required">Policy Holder Name</label>
@@ -416,6 +435,7 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 <div className="form-group">
                     <label className="form-label">Policy Copy (Optional)</label>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        {/* Temporarily commented out Google Drive upload button
                         <label
                             htmlFor="life-policy-copy-upload"
                             style={{
@@ -458,6 +478,7 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                                 <span>{uploadedFileName}</span>
                             </div>
                         )}
+                        */}
                         {formData.policyCopyLink && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
                                 <a href={formData.policyCopyLink} target="_blank" rel="noopener noreferrer" style={{ color: '#4f46e5', textDecoration: 'underline' }}>
@@ -471,7 +492,7 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                             className="form-input"
                             value={formData.policyCopyLink}
                             onChange={handleChange}
-                            placeholder="Or paste a Google Drive / URL link manually"
+                            placeholder="Paste a Google Drive / URL link manually"
                             style={{ fontSize: '13px' }}
                         />
                     </div>
