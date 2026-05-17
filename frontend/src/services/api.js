@@ -63,4 +63,28 @@ export const lifeInsuranceAPI = {
     delete: (id) => api.delete(`/life-insurance/${id}`),
 };
 
+// File Upload API (Google Drive)
+export const uploadAPI = {
+    uploadPolicyCopy: (file) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return api.post('/upload/policy-copy', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+    },
+};
+
+// Document Field Extraction API (Gemini AI)
+export const extractAPI = {
+    extractFields: (file, insuranceType) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('insuranceType', insuranceType);
+        return api.post('/extract/document', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+            timeout: 60000, // 60 second timeout for AI processing
+        });
+    },
+};
+
 export default api;

@@ -9,6 +9,8 @@ const userRoutes = require('./routes/users');
 const healthInsuranceRoutes = require('./routes/healthInsurance');
 const motorInsuranceRoutes = require('./routes/motorInsurance');
 const lifeInsuranceRoutes = require('./routes/lifeInsurance');
+const uploadRoutes = require('./routes/upload');
+const extractRoutes = require('./routes/extract');
 
 const app = express();
 
@@ -52,6 +54,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/health-insurance', healthInsuranceRoutes);
 app.use('/api/motor-insurance', motorInsuranceRoutes);
 app.use('/api/life-insurance', lifeInsuranceRoutes);
+app.use('/api/upload', uploadRoutes);
+app.use('/api/extract', extractRoutes);
 
 // Health check route
 app.get('/api/health', (req, res) => {
