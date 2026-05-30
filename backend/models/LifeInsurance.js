@@ -94,6 +94,14 @@ const lifeInsuranceSchema = new mongoose.Schema({
         ref: 'User',
         required: true,
     },
+    addedByStaffName: {
+        type: String,
+        default: null,
+    },
+    addedByStaffId: {
+        type: String,
+        default: null,
+    },
 }, {
     timestamps: true,
 });

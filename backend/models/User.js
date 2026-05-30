@@ -13,7 +13,7 @@ const userSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ['admin', 'salesManager'],
+        enum: ['admin', 'salesManager', 'staff'],
         required: true,
     },
     name: {
@@ -27,6 +27,17 @@ const userSchema = new mongoose.Schema({
     createdBy: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
+    },
+    maxStaffAllowed: {
+        type: Number,
+        default: 0,
+        min: 0,
+        max: 25,
+    },
+    parentSalesManager: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null,
     },
     isEnabled: {
         type: Boolean,

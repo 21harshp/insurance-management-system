@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import './SalesManagerTable.css';
 
-const SalesManagerTable = ({ salesManagers, onPasswordReset, onToggleStatus, onUpdateNotes, onUpdateProfile, onDelete }) => {
+const SalesManagerTable = ({ salesManagers, onPasswordReset, onToggleStatus, onUpdateNotes, onUpdateProfile, onDelete, onUpdateMaxStaff }) => {
     // Toggle enable/disable
     const [togglingStatus, setTogglingStatus] = useState({});
 
@@ -19,6 +19,10 @@ const SalesManagerTable = ({ salesManagers, onPasswordReset, onToggleStatus, onU
     const [noteDrafts, setNoteDrafts] = useState({});
     const [noteStatus, setNoteStatus] = useState({}); // 'saving' | 'saved' | ''
     const debounceTimers = useRef({});
+
+    // Max staff dropdown
+    const [staffSaving, setStaffSaving] = useState({});
+
     const formatDate = (value) => {
         if (!value) return '—';
         return new Date(value).toLocaleDateString();
@@ -120,6 +124,20 @@ const SalesManagerTable = ({ salesManagers, onPasswordReset, onToggleStatus, onU
         }, 1200);
     }, [onUpdateNotes]);
 
+    // ── Max staff change handler ─────────────────────────────────
+    const handleMaxStaffChange = async (id, value) => {
+        const num = parseInt(value, 10);
+        setStaffSaving(prev => ({ ...prev, [id]: true }));
+        try {
+            await onUpdateMaxStaff(id, num);
+        } catch {
+            // error handled in parent
+        } finally {
+            setStaffSaving(prev => ({ ...prev, [id]: false }));
+        }
+    };
+
+
     if (salesManagers.length === 0) {
         return (
             <div className="text-center text-muted" style={{ padding: '2rem' }}>
@@ -142,6 +160,7 @@ const SalesManagerTable = ({ salesManagers, onPasswordReset, onToggleStatus, onU
                         <th>Plan Alert</th>
                         <th>Last Login</th>
                         <th>Notes</th>
+                        <th>Staffs</th>
                         <th>Actions</th>
                         <th>Created</th>
                     </tr>
@@ -283,6 +302,24 @@ const SalesManagerTable = ({ salesManagers, onPasswordReset, onToggleStatus, onU
                                             {noteStatus[manager._id] === 'saved' && '✓ Saved'}
                                             {noteStatus[manager._id] === 'error' && '✕ Error'}
                                         </span>
+                                    </div>
+                                </td>
+
+                                {/* Staffs dropdown */}
+                                <td>
+                                    <div className="sm-staff-cell">
+                                        <span className="sm-staff-count">{manager.staffCount ?? 0}</span>
+                                        <span className="sm-staff-sep">/</span>
+                                        <select
+                                            className="sm-staff-select"
+                                            value={manager.maxStaffAllowed ?? 0}
+                                            onChange={(e) => handleMaxStaffChange(manager._id, e.target.value)}
+                                            disabled={staffSaving[manager._id]}
+                                        >
+                                            {Array.from({ length: 26 }, (_, i) => (
+                                                <option key={i} value={i}>{i}</option>
+                                            ))}
+                                        </select>
                                     </div>
                                 </td>
 

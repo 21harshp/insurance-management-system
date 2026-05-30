@@ -38,6 +38,15 @@ export const userAPI = {
     updateNotes: (id, notes) => api.patch(`/users/sales-managers/${id}/notes`, { notes }),
     updateProfile: (id, data) => api.patch(`/users/sales-managers/${id}/profile`, data),
     deleteSalesManager: (id) => api.delete(`/users/sales-managers/${id}`),
+    updateMaxStaff: (id, maxStaffAllowed) => api.patch(`/users/sales-managers/${id}/max-staff`, { maxStaffAllowed }),
+};
+
+// Staff Management APIs (Sales Manager)
+export const staffAPI = {
+    getStaff: () => api.get('/users/staff'),
+    createStaff: (data) => api.post('/users/staff', data),
+    resetPassword: (id, data) => api.put(`/users/staff/${id}/reset-password`, data),
+    deleteStaff: (id) => api.delete(`/users/staff/${id}`),
 };
 
 // Health Insurance APIs

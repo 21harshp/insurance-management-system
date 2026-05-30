@@ -89,6 +89,17 @@ const AdminDashboard = () => {
         }
     };
 
+    const handleUpdateMaxStaff = async (id, maxStaffAllowed) => {
+        try {
+            await userAPI.updateMaxStaff(id, maxStaffAllowed);
+            fetchSalesManagers();
+        } catch (err) {
+            alert(err.response?.data?.message || 'Failed to update staff limit');
+            console.error(err);
+            throw err;
+        }
+    };
+
     // Close modal on backdrop click
     const handleBackdropClick = (e) => {
         if (e.target === e.currentTarget) setShowModal(false);
@@ -133,6 +144,7 @@ const AdminDashboard = () => {
                             onUpdateNotes={handleUpdateNotes}
                             onUpdateProfile={handleUpdateProfile}
                             onDelete={handleDeleteManager}
+                            onUpdateMaxStaff={handleUpdateMaxStaff}
                         />
                     )}
                 </div>

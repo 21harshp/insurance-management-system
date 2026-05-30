@@ -3,11 +3,17 @@ const router = express.Router();
 const LifeInsurance = require('../models/LifeInsurance');
 const { auth } = require('../middleware/auth');
 
+// Helper: resolve effective data owner (staff shares SM's data)
+const getOwnerId = (req) => {
+    return req.user.role === 'staff' ? req.user.parentSalesManager : req.userId;
+};
+
 // Get all life insurance policies for logged-in user
 router.get('/', auth, async (req, res) => {
     try {
-        const { month, year, search } = req.query;
-        let query = { createdBy: req.userId };
+        const { month, year, search, addedBy } = req.query;
+        const ownerId = getOwnerId(req);
+        let query = { createdBy: ownerId };
 
         // Filter by month and year if provided
         if (month !== undefined && month !== '') {
@@ -37,6 +43,19 @@ router.get('/', auth, async (req, res) => {
             query.policyHolderName = { $regex: search, $options: 'i' };
         }
 
+        // Filter by creator (Sales Manager vs specific Staff member)
+        if (addedBy) {
+            if (addedBy === 'sm') {
+                query.$or = [
+                    { addedByStaffId: { $exists: false } },
+                    { addedByStaffId: null },
+                    { addedByStaffId: '' }
+                ];
+            } else {
+                query.addedByStaffId = addedBy;
+            }
+        }
+
         const policies = await LifeInsurance.find(query)
             .sort({ dateOfCommencement: -1 })
             .lean();
@@ -51,10 +70,16 @@ router.get('/', auth, async (req, res) => {
 // Create life insurance policy
 router.post('/', auth, async (req, res) => {
     try {
+        const ownerId = getOwnerId(req);
         const policyData = {
             ...req.body,
-            createdBy: req.userId,
+            createdBy: ownerId,
         };
+
+        if (req.user.role === 'staff') {
+            policyData.addedByStaffName = req.user.name;
+            policyData.addedByStaffId = req.user.userId;
+        }
 
         const policy = new LifeInsurance(policyData);
         await policy.save();
@@ -72,9 +97,10 @@ router.post('/', auth, async (req, res) => {
 // Update life insurance policy
 router.put('/:id', auth, async (req, res) => {
     try {
+        const ownerId = getOwnerId(req);
         const policy = await LifeInsurance.findOne({
             _id: req.params.id,
-            createdBy: req.userId,
+            createdBy: ownerId,
         });
 
         if (!policy) {
@@ -97,9 +123,10 @@ router.put('/:id', auth, async (req, res) => {
 // Delete life insurance policy
 router.delete('/:id', auth, async (req, res) => {
     try {
+        const ownerId = getOwnerId(req);
         const policy = await LifeInsurance.findOneAndDelete({
             _id: req.params.id,
-            createdBy: req.userId,
+            createdBy: ownerId,
         });
 
         if (!policy) {

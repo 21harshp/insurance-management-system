@@ -9,12 +9,14 @@ import MotorInsuranceForm from './MotorInsuranceForm';
 import MotorInsuranceTable from './MotorInsuranceTable';
 import LifeInsuranceForm from './LifeInsuranceForm';
 import LifeInsuranceTable from './LifeInsuranceTable';
+import StaffManagement from './StaffManagement';
 import './SalesManagerDashboard.css';
 
 const INSURANCE_LABELS = {
     health: 'Health',
     motor: 'Motor',
     life: 'Life',
+    staff: 'My Staff',
 };
 
 const SalesManagerDashboard = () => {
@@ -111,12 +113,14 @@ const SalesManagerDashboard = () => {
                                     onRenew={handleRenew}
                                     onEdit={handleEdit}
                                 />
-                            ) : (
+                            ) : activeTab === 'life' ? (
                                 <LifeInsuranceTable
                                     refreshTrigger={refreshTrigger}
                                     onEdit={handleEdit}
                                 />
-                            )}
+                            ) : activeTab === 'staff' ? (
+                                <StaffManagement />
+                            ) : null}
                         </div>
                     </div>
                     </>
@@ -149,13 +153,13 @@ const SalesManagerDashboard = () => {
                                 editingPolicy={editingPolicy}
                                 formMode={formMode}
                             />
-                        ) : (
+                        ) : activeTab === 'life' ? (
                             <LifeInsuranceForm
                                 onSuccess={handlePolicyCreated}
                                 editingPolicy={editingPolicy}
                                 formMode={formMode}
                             />
-                        )}
+                        ) : null}
                     </div>
                 </div>
             )}

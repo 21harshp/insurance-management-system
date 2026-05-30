@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
-const { auth, isAdmin } = require('../middleware/auth');
+const { auth, isAdmin, isSalesManager, isSalesManagerOrStaff } = require('../middleware/auth');
 
 const normalizeDate = (value) => {
     if (value === undefined) return undefined;
@@ -29,6 +29,16 @@ router.get('/sales-managers', auth, isAdmin, async (req, res) => {
             .sort({ createdAt: -1 });
         let hasStatusUpdates = false;
 
+        // Get staff counts for all managers in one query
+        const staffCounts = await User.aggregate([
+            { $match: { role: 'staff' } },
+            { $group: { _id: '$parentSalesManager', count: { $sum: 1 } } },
+        ]);
+        const staffCountMap = {};
+        staffCounts.forEach(({ _id, count }) => {
+            staffCountMap[_id.toString()] = count;
+        });
+
         const managersWithPlanState = salesManagers.map((manager) => {
             const daysLeft = getDaysLeftUntilEnd(manager.packageEndDate);
             const isExpired = daysLeft !== null && daysLeft <= 0;
@@ -43,6 +53,7 @@ router.get('/sales-managers', auth, isAdmin, async (req, res) => {
             const managerObj = manager.toObject();
             return {
                 ...managerObj,
+                staffCount: staffCountMap[manager._id.toString()] || 0,
                 plan: {
                     daysLeft,
                     isExpired,
@@ -277,11 +288,192 @@ router.delete('/sales-managers/:id', auth, isAdmin, async (req, res) => {
             return res.status(404).json({ message: 'Sales Manager not found' });
         }
 
+        // Also delete all staff belonging to this SM
+        await User.deleteMany({ parentSalesManager: id, role: 'staff' });
         await User.findByIdAndDelete(id);
 
         res.json({ message: 'Sales Manager deleted successfully' });
     } catch (error) {
         console.error('Delete sales manager error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// Update max staff allowed for a sales manager (Admin only)
+router.patch('/sales-managers/:id/max-staff', auth, isAdmin, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { maxStaffAllowed } = req.body;
+
+        if (maxStaffAllowed === undefined || maxStaffAllowed < 0 || maxStaffAllowed > 25) {
+            return res.status(400).json({ message: 'maxStaffAllowed must be between 0 and 25' });
+        }
+
+        const salesManager = await User.findById(id);
+        if (!salesManager || salesManager.role !== 'salesManager') {
+            return res.status(404).json({ message: 'Sales Manager not found' });
+        }
+
+        salesManager.maxStaffAllowed = maxStaffAllowed;
+        await salesManager.save();
+
+        res.json({
+            message: 'Staff limit updated successfully',
+            maxStaffAllowed: salesManager.maxStaffAllowed,
+        });
+    } catch (error) {
+        console.error('Update max staff error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// Staff Management (Sales Manager only)
+// ═══════════════════════════════════════════════════════════════
+
+// Get all staff for the logged-in sales manager or staff member
+router.get('/staff', auth, isSalesManagerOrStaff, async (req, res) => {
+    try {
+        const managerId = req.user.role === 'staff' ? req.user.parentSalesManager : req.userId;
+        const staffMembers = await User.find({
+            role: 'staff',
+            parentSalesManager: managerId,
+        })
+            .select('-password -__v')
+            .sort({ createdAt: -1 });
+
+        let maxStaffAllowed = req.user.maxStaffAllowed;
+        if (req.user.role === 'staff') {
+            const sm = await User.findById(req.user.parentSalesManager).select('maxStaffAllowed');
+            maxStaffAllowed = sm ? sm.maxStaffAllowed : 0;
+        }
+
+        res.json({
+            staff: staffMembers,
+            maxStaffAllowed: maxStaffAllowed,
+        });
+    } catch (error) {
+        console.error('Get staff error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// Create staff (Sales Manager only)
+router.post('/staff', auth, isSalesManager, async (req, res) => {
+    try {
+        const { password, name } = req.body;
+
+        if (!password || password.length < 6) {
+            return res.status(400).json({ message: 'Password must be at least 6 characters' });
+        }
+
+        // Check staff limit
+        const currentStaffCount = await User.countDocuments({
+            role: 'staff',
+            parentSalesManager: req.userId,
+        });
+
+        if (currentStaffCount >= req.user.maxStaffAllowed) {
+            return res.status(400).json({
+                message: req.user.maxStaffAllowed === 0
+                    ? 'Staff creation is not enabled for your account. Contact admin.'
+                    : `Staff limit reached. You can create a maximum of ${req.user.maxStaffAllowed} staff members.`,
+            });
+        }
+
+        // Generate unique staff userId (globally incrementing)
+        const totalStaff = await User.countDocuments({ role: 'staff' });
+        const staffUserId = `STF${String(totalStaff + 1).padStart(4, '0')}`;
+
+        // Ensure uniqueness (in case of deletions causing gaps)
+        const existingStaff = await User.findOne({ userId: staffUserId });
+        let finalUserId = staffUserId;
+        if (existingStaff) {
+            // Find the max numeric suffix and increment
+            const allStaff = await User.find({ role: 'staff' }).select('userId').lean();
+            let maxNum = 0;
+            allStaff.forEach(s => {
+                const num = parseInt(s.userId.replace('STF', ''), 10);
+                if (num > maxNum) maxNum = num;
+            });
+            finalUserId = `STF${String(maxNum + 1).padStart(4, '0')}`;
+        }
+
+        const staffMember = new User({
+            userId: finalUserId,
+            password,
+            name: name ? name.trim() : '',
+            role: 'staff',
+            parentSalesManager: req.userId,
+            createdBy: req.userId,
+        });
+
+        await staffMember.save();
+
+        res.status(201).json({
+            id: staffMember._id,
+            userId: staffMember.userId,
+            name: staffMember.name,
+            role: staffMember.role,
+            createdAt: staffMember.createdAt,
+            message: 'Staff created successfully',
+        });
+    } catch (error) {
+        console.error('Create staff error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// Reset staff password (Sales Manager only)
+router.put('/staff/:id/reset-password', auth, isSalesManager, async (req, res) => {
+    try {
+        const { newPassword } = req.body;
+        const { id } = req.params;
+
+        if (!newPassword || newPassword.length < 6) {
+            return res.status(400).json({ message: 'Password must be at least 6 characters' });
+        }
+
+        const staffMember = await User.findOne({
+            _id: id,
+            role: 'staff',
+            parentSalesManager: req.userId,
+        });
+
+        if (!staffMember) {
+            return res.status(404).json({ message: 'Staff member not found' });
+        }
+
+        staffMember.password = newPassword;
+        await staffMember.save();
+
+        res.json({ message: 'Staff password reset successfully' });
+    } catch (error) {
+        console.error('Reset staff password error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// Delete staff (Sales Manager only)
+router.delete('/staff/:id', auth, isSalesManager, async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const staffMember = await User.findOne({
+            _id: id,
+            role: 'staff',
+            parentSalesManager: req.userId,
+        });
+
+        if (!staffMember) {
+            return res.status(404).json({ message: 'Staff member not found' });
+        }
+
+        await User.findByIdAndDelete(id);
+
+        res.json({ message: 'Staff deleted successfully' });
+    } catch (error) {
+        console.error('Delete staff error:', error);
         res.status(500).json({ message: 'Server error' });
     }
 });

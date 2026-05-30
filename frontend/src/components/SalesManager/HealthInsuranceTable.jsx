@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { healthInsuranceAPI } from '../../services/api';
+import { healthInsuranceAPI, staffAPI } from '../../services/api';
 import { errorMessage, successMessage } from '../../utils/message';
 import { exportToExcel } from '../../utils/exportExcel';
 
@@ -8,8 +8,11 @@ const HealthInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
     const [loading, setLoading] = useState(true);
     const [searchName, setSearchName] = useState('');
     const [selectedMonthYear, setSelectedMonthYear] = useState('');
+    const [selectedCreatedBy, setSelectedCreatedBy] = useState('');
     const [appliedSearch, setAppliedSearch] = useState('');
     const [appliedMonthYear, setAppliedMonthYear] = useState('');
+    const [appliedCreatedBy, setAppliedCreatedBy] = useState('');
+    const [staffList, setStaffList] = useState([]);
     const [expandedRow, setExpandedRow] = useState(null);
 
 
@@ -27,6 +30,7 @@ const HealthInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
             }
 
             if (appliedSearch) params.search = appliedSearch;
+            if (appliedCreatedBy) params.addedBy = appliedCreatedBy;
 
             const response = await healthInsuranceAPI.getAll(params);
             setPolicies(response.data);
@@ -52,13 +56,29 @@ const HealthInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
         }
     }
 
+    // Fetch staff list for creator filter
+    useEffect(() => {
+        const fetchStaff = async () => {
+            try {
+                const response = await staffAPI.getStaff();
+                if (response.data && response.data.staff) {
+                    setStaffList(response.data.staff);
+                }
+            } catch (err) {
+                console.error('Failed to fetch staff for filters:', err);
+            }
+        };
+        fetchStaff();
+    }, []);
+
     useEffect(() => {
         fetchPolicies();
-    }, [refreshTrigger, appliedSearch, appliedMonthYear]);
+    }, [refreshTrigger, appliedSearch, appliedMonthYear, appliedCreatedBy]);
 
     const handleSearch = () => {
         setAppliedSearch(searchName);
         setAppliedMonthYear(selectedMonthYear);
+        setAppliedCreatedBy(selectedCreatedBy);
     };
 
     const handleClearMonth = () => {
@@ -69,8 +89,10 @@ const HealthInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
     const handleReset = () => {
         setSearchName('');
         setSelectedMonthYear('');
+        setSelectedCreatedBy('');
         setAppliedSearch('');
         setAppliedMonthYear('');
+        setAppliedCreatedBy('');
     };
 
     const shouldShowRenewButton = (policyEndDate) => {
@@ -177,6 +199,22 @@ const HealthInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
                         )}
                     </div>
                 </div>
+                <div className="form-group" style={{ marginBottom: 0, minWidth: '200px' }}>
+                    <select
+                        className="form-input"
+                        value={selectedCreatedBy}
+                        onChange={(e) => setSelectedCreatedBy(e.target.value)}
+                        style={{ cursor: 'pointer' }}
+                    >
+                        <option value="">All Created By</option>
+                        <option value="sm">Sales Manager</option>
+                        {staffList.map((staff) => (
+                            <option key={staff._id} value={staff.userId}>
+                                {staff.name ? `${staff.name} (${staff.userId})` : staff.userId}
+                            </option>
+                        ))}
+                    </select>
+                </div>
                 <button
                     className="btn btn-primary btn-sm"
                     onClick={handleSearch}
@@ -234,7 +272,14 @@ const HealthInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
                                     <tr key={policy._id}>
                                         <td>
                                             <div>
-                                                <div style={{ fontWeight: 500 }}>{policy.policyHolderName}</div>
+                                                <div style={{ fontWeight: 500 }}>
+                                                    {policy.policyHolderName}
+                                                    {policy.addedByStaffId && (
+                                                        <span className="badge" style={{ marginLeft: '0.5rem', fontSize: '0.65rem', backgroundColor: '#e0e7ff', color: '#4f46e5' }}>
+                                                            Staff: {policy.addedByStaffName || policy.addedByStaffId}
+                                                        </span>
+                                                    )}
+                                                </div>
                                                 <div className="text-muted" style={{ fontSize: '0.75rem' }}>
                                                     DOB: {formatDate(policy.policyHolderDOB)}
                                                 </div>

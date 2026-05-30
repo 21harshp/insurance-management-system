@@ -41,4 +41,12 @@ const isSalesManager = (req, res, next) => {
     next();
 };
 
-module.exports = { auth, isAdmin, isSalesManager };
+// Check if user is sales manager or staff (both can manage policies)
+const isSalesManagerOrStaff = (req, res, next) => {
+    if (req.user.role !== 'salesManager' && req.user.role !== 'staff') {
+        return res.status(403).json({ message: 'Access denied.' });
+    }
+    next();
+};
+
+module.exports = { auth, isAdmin, isSalesManager, isSalesManagerOrStaff };

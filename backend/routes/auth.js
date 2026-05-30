@@ -56,7 +56,7 @@ router.post('/login', async (req, res) => {
             }
         }
 
-        // Sales Manager login
+        // Sales Manager / Staff login
         const user = await User.findOne({ userId });
 
         if (!user) {
@@ -69,12 +69,25 @@ router.post('/login', async (req, res) => {
             return res.status(401).json({ message: 'Invalid credentials' });
         }
 
+        // If staff, check parent SM is still enabled
+        if (user.role === 'staff') {
+            const parentSM = await User.findById(user.parentSalesManager);
+            if (!parentSM || parentSM.isEnabled === false) {
+                return res.status(403).json({ message: 'Your account has been disabled. Please contact your Sales Manager.' });
+            }
+            // Also check parent SM package expiry
+            const parentDaysLeft = getDaysLeftUntilEnd(parentSM.packageEndDate);
+            if (parentDaysLeft !== null && parentDaysLeft <= 0) {
+                return res.status(403).json({ message: 'Your account has been disabled. Please contact your Sales Manager.' });
+            }
+        }
+
         const daysLeft = getDaysLeftUntilEnd(user.packageEndDate);
         if (daysLeft !== null && daysLeft <= 0 && user.isEnabled !== false) {
             user.isEnabled = false;
         }
 
-        // Check if the sales manager account is enabled
+        // Check if the account is enabled
         if (user.isEnabled === false) {
             if (user.isModified('isEnabled')) {
                 await user.save();
@@ -91,24 +104,36 @@ router.post('/login', async (req, res) => {
             { expiresIn: '24h' }
         );
 
-        const shouldShowPlanWarning = daysLeft !== null && daysLeft > 0 && daysLeft <= 10;
+        const shouldShowPlanWarning = user.role === 'salesManager' && daysLeft !== null && daysLeft > 0 && daysLeft <= 10;
+
+        const responseUser = {
+            id: user._id,
+            userId: user.userId,
+            role: user.role,
+            name: user.name,
+            packageStartDate: user.packageStartDate,
+            packageEndDate: user.packageEndDate,
+            planWarning: shouldShowPlanWarning
+                ? {
+                    daysLeft,
+                    message: `Your plan ends in ${daysLeft} day${daysLeft === 1 ? '' : 's'}. Contact your administrator.`,
+                }
+                : null,
+        };
+
+        // Add parentSalesManager for staff
+        if (user.role === 'staff') {
+            responseUser.parentSalesManager = user.parentSalesManager;
+        }
+
+        // Add maxStaffAllowed for SM
+        if (user.role === 'salesManager') {
+            responseUser.maxStaffAllowed = user.maxStaffAllowed;
+        }
 
         res.json({
             token,
-            user: {
-                id: user._id,
-                userId: user.userId,
-                role: user.role,
-                name: user.name,
-                packageStartDate: user.packageStartDate,
-                packageEndDate: user.packageEndDate,
-                planWarning: shouldShowPlanWarning
-                    ? {
-                        daysLeft,
-                        message: `Your plan ends in ${daysLeft} day${daysLeft === 1 ? '' : 's'}. Contact your administrator.`,
-                    }
-                    : null,
-            },
+            user: responseUser,
         });
     } catch (error) {
         console.error('Login error:', error);
@@ -116,7 +141,7 @@ router.post('/login', async (req, res) => {
     }
 });
 
-// Change password (Sales Manager only)
+// Change password (Sales Manager and Staff)
 router.post('/change-password', auth, async (req, res) => {
     try {
         const { currentPassword, newPassword } = req.body;

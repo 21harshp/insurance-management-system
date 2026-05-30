@@ -31,7 +31,7 @@ function App() {
           <Route
             path="/dashboard"
             element={
-              <ProtectedRoute allowedRoles={['salesManager']}>
+              <ProtectedRoute allowedRoles={['salesManager', 'staff']}>
                 <SalesManagerDashboard />
               </ProtectedRoute>
             }
