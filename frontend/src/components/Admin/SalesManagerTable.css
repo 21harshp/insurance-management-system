@@ -228,16 +228,8 @@
 .sm-note-status--error  { opacity: 1; color: #ef4444; }
 
 /* ══════════════════════════════════════════════════════════════
-   Actions cell
+   Profile error & Plan badges
    ══════════════════════════════════════════════════════════════ */
-
-.sm-actions-cell {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    align-items: center;
-    min-width: 160px;
-}
 
 .sm-profile-error {
     font-size: 0.75rem;
@@ -272,28 +264,71 @@
 }
 
 /* ══════════════════════════════════════════════════════════════
-   Extra button variants
+   Actions cell — inline icon buttons
    ══════════════════════════════════════════════════════════════ */
 
-.btn-success {
-    background: linear-gradient(135deg, #059669, #10b981);
-    color: #fff;
-    border: none;
+.sm-actions-cell {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
 }
 
-.btn-success:hover {
-    background: linear-gradient(135deg, #047857, #059669);
+.sm-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 1.15rem;
+    line-height: 1;
+    transition: all 0.2s ease;
+}
+
+.sm-icon-btn svg {
+    display: block;
+}
+
+/* Edit */
+.sm-icon-btn--edit {
+    color: var(--accent, #6366f1);
+    border-color: rgba(99, 102, 241, 0.25);
+    background: rgba(99, 102, 241, 0.08);
+}
+
+.sm-icon-btn--edit:hover {
+    background: rgba(99, 102, 241, 0.2);
+    border-color: rgba(99, 102, 241, 0.5);
     transform: translateY(-1px);
 }
 
-.btn-danger {
-    background: linear-gradient(135deg, #dc2626, #ef4444);
-    color: #fff;
-    border: none;
+/* Reset Password */
+.sm-icon-btn--reset {
+    color: #f59e0b;
+    border-color: rgba(245, 158, 11, 0.25);
+    background: rgba(245, 158, 11, 0.08);
 }
 
-.btn-danger:hover {
-    background: linear-gradient(135deg, #b91c1c, #dc2626);
+.sm-icon-btn--reset:hover {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: rgba(245, 158, 11, 0.5);
+    transform: translateY(-1px);
+}
+
+/* Delete */
+.sm-icon-btn--delete {
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.25);
+    background: rgba(239, 68, 68, 0.08);
+}
+
+.sm-icon-btn--delete:hover {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: rgba(239, 68, 68, 0.5);
     transform: translateY(-1px);
 }
 

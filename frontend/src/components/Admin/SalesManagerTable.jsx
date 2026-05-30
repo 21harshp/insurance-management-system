@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import './SalesManagerTable.css';
 
-const SalesManagerTable = ({ salesManagers, onPasswordReset, onToggleStatus, onUpdateNotes, onUpdateProfile }) => {
+const SalesManagerTable = ({ salesManagers, onPasswordReset, onToggleStatus, onUpdateNotes, onUpdateProfile, onDelete }) => {
     // Toggle enable/disable
     const [togglingStatus, setTogglingStatus] = useState({});
 
@@ -334,18 +334,39 @@ const SalesManagerTable = ({ salesManagers, onPasswordReset, onToggleStatus, onU
                                         ) : (
                                             <>
                                                 <button
-                                                    className="btn btn-sm btn-outline"
+                                                    className="sm-icon-btn sm-icon-btn--edit"
                                                     onClick={() => startEditProfile(manager)}
-                                                    title="Edit name & email"
+                                                    title="Edit"
                                                 >
-                                                    ✎ Edit
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                                                        <path d="M0 0h24v24H0z" fill="none" />
+                                                        <path fill="currentColor" d="M16.477 3.004c.167.015.24.219.12.338l-8.32 8.32a.75.75 0 0 0-.195.34l-1 3.83a.75.75 0 0 0 .915.915l3.829-1a.75.75 0 0 0 .34-.196l8.438-8.438a.198.198 0 0 1 .339.12a45.7 45.7 0 0 1-.06 10.073c-.223 1.905-1.754 3.4-3.652 3.613a47.5 47.5 0 0 1-10.461 0c-1.899-.213-3.43-1.708-3.653-3.613a45.7 45.7 0 0 1 0-10.611C3.34 4.789 4.871 3.294 6.77 3.082a47.5 47.5 0 0 1 9.707-.078" />
+                                                        <path fill="currentColor" d="M17.823 4.237a.25.25 0 0 1 .354 0l1.414 1.415a.25.25 0 0 1 0 .353L11.298 14.3a.25.25 0 0 1-.114.065l-1.914.5a.25.25 0 0 1-.305-.305l.5-1.914a.25.25 0 0 1 .065-.114z" />
+                                                    </svg>
                                                 </button>
                                                 <button
-                                                    className="btn btn-sm btn-secondary"
+                                                    className="sm-icon-btn sm-icon-btn--reset"
                                                     onClick={() => setResetId(manager._id)}
                                                     title="Reset password"
                                                 >
-                                                    🔑 Reset Pwd
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 48 48">
+                                                        <path d="M0 0h48v48H0z" fill="none" />
+                                                        <path fill="currentColor" d="M4 13.25A6.25 6.25 0 0 1 10.25 7h27.5A6.25 6.25 0 0 1 44 13.25v15.264a11 11 0 0 0-2.5-1.554V13.25a3.75 3.75 0 0 0-3.75-3.75h-27.5a3.75 3.75 0 0 0-3.75 3.75v15.5a3.75 3.75 0 0 0 3.75 3.75h13.654l2.5 2.5H10.25A6.25 6.25 0 0 1 4 28.75zM33.25 25c-.301 0-.578-.107-.794-.285a3.2 3.2 0 0 0-.44-1.171A1.25 1.25 0 0 1 33.25 22.5h4.5a1.25 1.25 0 1 1 0 2.5zm-6.482-4l1.244 1.244a3.2 3.2 0 0 0-1.06.708l-.884.884L25 22.768l-1.866 1.866a1.25 1.25 0 0 1-1.768-1.768L23.232 21l-1.866-1.866a1.25 1.25 0 0 1 1.768-1.768L25 19.232l1.866-1.866a1.25 1.25 0 0 1 1.768 1.768zm-16.402-3.634a1.25 1.25 0 0 1 1.768 0L14 19.232l1.866-1.866a1.25 1.25 0 0 1 1.768 1.768L15.768 21l1.866 1.866a1.25 1.25 0 0 1-1.768 1.768L14 22.768l-1.866 1.866a1.25 1.25 0 0 1-1.768-1.768L12.232 21l-1.866-1.866a1.25 1.25 0 0 1 0-1.768m19.768 8.768a1.25 1.25 0 0 0-1.768-1.768l-4 4a1.25 1.25 0 0 0 0 1.768l4 4a1.25 1.25 0 0 0 1.768-1.768L28.268 30.5H37a6.5 6.5 0 1 1-6.415 7.553a1.25 1.25 0 1 0-2.468.402C28.813 42.734 32.524 46 37 46a9 9 0 0 0 0-18h-8.732z" />
+                                                    </svg>
+                                                </button>
+                                                <button
+                                                    className="sm-icon-btn sm-icon-btn--delete"
+                                                    onClick={() => onDelete(manager._id)}
+                                                    title="Delete Sales Manager"
+                                                >
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                                                        <path d="M0 0h24v24H0z" fill="none" />
+                                                        <g fill="none">
+                                                            <path fill="#ff808c" d="M12 22.542c5.822 0 10.542-4.72 10.542-10.542S17.822 1.458 12 1.458S1.458 6.178 1.458 12S6.178 22.542 12 22.542" />
+                                                            <path fill="#ffbfc5" d="M4.546 19.454A10.542 10.542 0 0 1 19.454 4.546z" />
+                                                            <path stroke="#191919" strokeLinecap="round" strokeLinejoin="round" d="M12 22.542c5.822 0 10.542-4.72 10.542-10.542S17.822 1.458 12 1.458S1.458 6.178 1.458 12S6.178 22.542 12 22.542M7.417 7.417l9.166 9.166m0-9.166l-9.166 9.166" />
+                                                        </g>
+                                                    </svg>
                                                 </button>
                                             </>
                                         )}

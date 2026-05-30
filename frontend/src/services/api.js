@@ -37,6 +37,7 @@ export const userAPI = {
     toggleStatus: (id) => api.patch(`/users/sales-managers/${id}/toggle-status`),
     updateNotes: (id, notes) => api.patch(`/users/sales-managers/${id}/notes`, { notes }),
     updateProfile: (id, data) => api.patch(`/users/sales-managers/${id}/profile`, data),
+    deleteSalesManager: (id) => api.delete(`/users/sales-managers/${id}`),
 };
 
 // Health Insurance APIs

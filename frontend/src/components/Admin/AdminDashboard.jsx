@@ -76,6 +76,19 @@ const AdminDashboard = () => {
         }
     };
 
+    const handleDeleteManager = async (id) => {
+        if (!window.confirm('Are you sure you want to delete this Sales Manager? This action cannot be undone.')) {
+            return;
+        }
+        try {
+            await userAPI.deleteSalesManager(id);
+            fetchSalesManagers();
+        } catch (err) {
+            alert(err.response?.data?.message || 'Failed to delete sales manager');
+            console.error(err);
+        }
+    };
+
     // Close modal on backdrop click
     const handleBackdropClick = (e) => {
         if (e.target === e.currentTarget) setShowModal(false);
@@ -119,6 +132,7 @@ const AdminDashboard = () => {
                             onToggleStatus={handleToggleStatus}
                             onUpdateNotes={handleUpdateNotes}
                             onUpdateProfile={handleUpdateProfile}
+                            onDelete={handleDeleteManager}
                         />
                     )}
                 </div>

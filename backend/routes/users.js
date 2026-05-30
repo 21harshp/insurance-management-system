@@ -104,9 +104,9 @@ router.post('/sales-managers', auth, isAdmin, async (req, res) => {
             return res.status(400).json({ message: 'Email is already in use' });
         }
 
-        // Generate unique userId for sales manager
+        // Generate unique userId for sales manager (starts at SM077)
         const count = await User.countDocuments({ role: 'salesManager' });
-        const userId = `SM${String(count + 1).padStart(4, '0')}`;
+        const userId = `SM0${String(77 + count).padStart(3, '0')}`;
 
         const salesManager = new User({
             userId,
@@ -262,6 +262,26 @@ router.patch('/sales-managers/:id/notes', auth, isAdmin, async (req, res) => {
         res.json({ message: 'Notes updated successfully', notes: salesManager.notes });
     } catch (error) {
         console.error('Update notes error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// Delete sales manager (Admin only)
+router.delete('/sales-managers/:id', auth, isAdmin, async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const salesManager = await User.findById(id);
+
+        if (!salesManager || salesManager.role !== 'salesManager') {
+            return res.status(404).json({ message: 'Sales Manager not found' });
+        }
+
+        await User.findByIdAndDelete(id);
+
+        res.json({ message: 'Sales Manager deleted successfully' });
+    } catch (error) {
+        console.error('Delete sales manager error:', error);
         res.status(500).json({ message: 'Server error' });
     }
 });
