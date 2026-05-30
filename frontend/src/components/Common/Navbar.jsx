@@ -11,13 +11,29 @@ const formatRole = (role) => {
     return role.charAt(0).toUpperCase() + role.slice(1);
 };
 
-const getInitials = (userId) => {
-    if (!userId) return '?';
-    const parts = String(userId).trim().split(/\s+/);
+const getInitials = (name) => {
+    if (!name) return '?';
+    const parts = String(name).trim().split(/\s+/);
     if (parts.length >= 2) {
         return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
     }
-    return String(userId).slice(0, 2).toUpperCase();
+    return String(name).slice(0, 2).toUpperCase();
+};
+
+const getAvatarInitials = (user) => {
+    if (!user) return '?';
+    if ((user.role === 'salesManager' || user.role === 'staff') && user.name?.trim()) {
+        return getInitials(user.name);
+    }
+    return getInitials(user.userId);
+};
+
+const getNavbarDisplayName = (user) => {
+    if (!user) return '';
+    if (user.role === 'salesManager' && user.name?.trim()) {
+        return user.name.trim();
+    }
+    return user.userId || '';
 };
 
 const KeyIcon = () => (
@@ -89,23 +105,24 @@ const Navbar = ({
                 )}
 
                 <div className="navbar-actions" ref={dropdownRef}>
-                    <button 
-                        className="navbar-user-btn" 
+                    <button
+                        type="button"
+                        className="navbar-user-btn"
                         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                         aria-expanded={isDropdownOpen}
                     >
                         <div className="navbar-user">
                             <div className="navbar-avatar" aria-hidden="true">
-                                {getInitials(user?.userId)}
+                                {getAvatarInitials(user)}
                             </div>
                             <div className="navbar-user-meta">
                                 <span className="navbar-user-name" title={user?.userId}>
-                                    {user?.userId}
+                                    {getNavbarDisplayName(user)}
                                 </span>
                                 <span className="navbar-user-role">{formatRole(user?.role)}</span>
                             </div>
                             <svg className={`dropdown-arrow ${isDropdownOpen ? 'open' : ''}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="6 9 12 15 18 9"></polyline>
+                                <polyline points="6 9 12 15 18 9" />
                             </svg>
                         </div>
                     </button>
@@ -113,12 +130,20 @@ const Navbar = ({
                     {isDropdownOpen && (
                         <div className="navbar-dropdown">
                             <div className="navbar-dropdown-header">
-                                <span className="navbar-dropdown-name">{user?.userId}</span>
+                                <span className="navbar-dropdown-name">
+                                    {user?.role === 'salesManager' && user?.name?.trim()
+                                        ? user.name.trim()
+                                        : user?.userId}
+                                </span>
                                 <span className="navbar-dropdown-role">{formatRole(user?.role)}</span>
+                                {user?.role === 'salesManager' && user?.name?.trim() && (
+                                    <span className="navbar-dropdown-id">{user.userId}</span>
+                                )}
                             </div>
-                            
+
                             {showStaffMenu && (
                                 <button
+                                    type="button"
                                     className="navbar-dropdown-item"
                                     onClick={() => {
                                         onActiveTabChange('staff');
@@ -132,6 +157,7 @@ const Navbar = ({
 
                             {(user?.role === 'salesManager' || user?.role === 'staff') && (
                                 <button
+                                    type="button"
                                     className="navbar-dropdown-item"
                                     onClick={() => {
                                         onChangePassword();
@@ -142,10 +168,11 @@ const Navbar = ({
                                     <span>Change Password</span>
                                 </button>
                             )}
-                            
-                            <div className="navbar-dropdown-divider"></div>
-                            
+
+                            <div className="navbar-dropdown-divider" />
+
                             <button
+                                type="button"
                                 className="navbar-dropdown-item text-danger"
                                 onClick={() => {
                                     logout();

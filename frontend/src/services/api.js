@@ -49,6 +49,15 @@ export const staffAPI = {
     deleteStaff: (id) => api.delete(`/users/staff/${id}`),
 };
 
+// Task Management APIs (Sales Manager & Staff)
+export const taskAPI = {
+    getAll: (params) => api.get('/tasks', { params }),
+    create: (data) => api.post('/tasks', data),
+    updateStatus: (id, status) => api.patch(`/tasks/${id}/status`, { status }),
+    archive: (id) => api.patch(`/tasks/${id}/archive`),
+    delete: (id) => api.delete(`/tasks/${id}`),
+};
+
 // Health Insurance APIs
 export const healthInsuranceAPI = {
     getAll: (params) => api.get('/health-insurance', { params }),

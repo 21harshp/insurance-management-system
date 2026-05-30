@@ -175,6 +175,12 @@
     text-transform: uppercase;
 }
 
+.navbar-dropdown-id {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+}
+
 .navbar-dropdown-item {
     display: flex;
     align-items: center;
@@ -210,7 +216,6 @@
     margin: 0.5rem 0;
 }
 
-/* Admin layout: no center nav — actions align right */
 .navbar-inner:not(:has(.navbar-center)) {
     grid-template-columns: auto 1fr;
 }
@@ -219,7 +224,6 @@
     justify-self: end;
 }
 
-/* ── Tablet ── */
 @media (max-width: 1024px) {
     .navbar-inner {
         padding: 0.625rem 1.25rem;
@@ -236,7 +240,6 @@
     }
 }
 
-/* ── Mobile ── */
 @media (max-width: 768px) {
     .navbar-inner {
         grid-template-columns: 1fr auto;
@@ -299,10 +302,5 @@
     .navbar-logo {
         height: 34px;
         max-width: 110px;
-    }
-
-    .navbar-action-btn {
-        width: 36px;
-        height: 36px;
     }
 }

@@ -10,6 +10,7 @@ import MotorInsuranceTable from './MotorInsuranceTable';
 import LifeInsuranceForm from './LifeInsuranceForm';
 import LifeInsuranceTable from './LifeInsuranceTable';
 import StaffManagement from './StaffManagement';
+import TaskManagement from './TaskManagement';
 import './SalesManagerDashboard.css';
 
 const INSURANCE_LABELS = {
@@ -17,6 +18,7 @@ const INSURANCE_LABELS = {
     motor: 'Motor',
     life: 'Life',
     staff: 'My Staff',
+    tasks: 'Tasks',
 };
 
 const SalesManagerDashboard = () => {
@@ -28,13 +30,16 @@ const SalesManagerDashboard = () => {
     const [formMode, setFormMode] = useState('create');
     const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-    const isInsuranceTab = activeTab !== 'dashboard';
+    const isInsuranceTab = activeTab !== 'dashboard' && activeTab !== 'tasks';
+    const isTasksTab = activeTab === 'tasks';
     const insuranceLabel = INSURANCE_LABELS[activeTab] || '';
+
+    const bumpDashboardRefresh = () => setRefreshTrigger((prev) => prev + 1);
 
     const handlePolicyCreated = () => {
         setEditingPolicy(null);
         setShowFormModal(false);
-        setRefreshTrigger(prev => prev + 1);
+        bumpDashboardRefresh();
     };
 
     const handleRenew = (policy) => {
@@ -81,6 +86,12 @@ const SalesManagerDashboard = () => {
                             onNavigate={setActiveTab}
                             refreshTrigger={refreshTrigger}
                         />
+                    </div>
+                ) : isTasksTab ? (
+                    <div className="dashboard-table-full">
+                        <div className="card">
+                            <TaskManagement onTasksChange={bumpDashboardRefresh} />
+                        </div>
                     </div>
                 ) : (
                     <>
