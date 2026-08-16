@@ -6,10 +6,12 @@ import {
     getExpiringThisMonth,
     formatDisplayDate,
     getBirthdayWhatsAppUrl,
+    DEFAULT_BIRTHDAY_MESSAGE_TEMPLATE,
     INSURANCE_TYPE_LABELS,
 } from '../../utils/dashboardHelpers';
 import { useAuth } from '../../context/AuthContext';
 import ExpiringPoliciesModal from './ExpiringPoliciesModal';
+import BirthdayMessageModal from './BirthdayMessageModal';
 import './SalesManagerOverview.css';
 
 const PORTFOLIO_CARDS = [
@@ -92,6 +94,13 @@ const WhatsAppIcon = () => (
     </svg>
 );
 
+const MessageSettingsIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 5h16v11H7l-3 3V5Z" />
+        <path d="M8 9h8M8 12h5" />
+    </svg>
+);
+
 const CalendarIcon = () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -118,6 +127,10 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
     const [loading, setLoading] = useState(true);
     const [tasksLoading, setTasksLoading] = useState(true);
     const [showExpiringModal, setShowExpiringModal] = useState(false);
+    const [showBirthdayMessageModal, setShowBirthdayMessageModal] = useState(false);
+    const [birthdayMessageTemplate, setBirthdayMessageTemplate] = useState(
+        DEFAULT_BIRTHDAY_MESSAGE_TEMPLATE
+    );
 
     const showSmView = isSalesManager(user);
     const greeting = useMemo(() => getGreeting(), []);
@@ -150,6 +163,12 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
     const hasPendingTasks = pendingTasks.length > 0;
     const totalPolicies = counts.health + counts.motor + counts.life;
     const criticalExpiring = expiringPolicies.filter((p) => getDaysUntil(p.endDate) <= 7).length;
+    const birthdayMessageStorageKey = `birthday-whatsapp-message:${user?.userId || 'default'}`;
+
+    useEffect(() => {
+        const savedTemplate = localStorage.getItem(birthdayMessageStorageKey);
+        setBirthdayMessageTemplate(savedTemplate || DEFAULT_BIRTHDAY_MESSAGE_TEMPLATE);
+    }, [birthdayMessageStorageKey]);
 
     useEffect(() => {
         const fetchDashboardData = async () => {
@@ -205,6 +224,12 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
     const getSharePercent = (count) => (
         totalPolicies > 0 ? Math.round((count / totalPolicies) * 100) : 0
     );
+
+    const handleSaveBirthdayMessage = (template) => {
+        localStorage.setItem(birthdayMessageStorageKey, template);
+        setBirthdayMessageTemplate(template);
+        setShowBirthdayMessageModal(false);
+    };
 
     return (
         <div className="sm-overview">
@@ -409,9 +434,20 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
                                         <p className="sm-panel-subtitle">{birthdayWindowLabel}</p>
                                     </div>
                                 </div>
-                                <span className="sm-panel-count sm-panel-count--amber">
-                                    {loading ? '…' : birthdayCustomers.length}
-                                </span>
+                                <div className="sm-birthday-header-actions">
+                                    <button
+                                        type="button"
+                                        className="sm-message-settings-btn"
+                                        onClick={() => setShowBirthdayMessageModal(true)}
+                                        title="Manage birthday WhatsApp message"
+                                        aria-label="Manage birthday WhatsApp message"
+                                    >
+                                        <MessageSettingsIcon />
+                                    </button>
+                                    <span className="sm-panel-count sm-panel-count--amber">
+                                        {loading ? '…' : birthdayCustomers.length}
+                                    </span>
+                                </div>
                             </header>
                             <div className="sm-panel-body">
                                 {loading ? (
@@ -436,7 +472,11 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
                                         <div className="sm-scroll-area">
                                             <ul className="sm-feed">
                                                 {birthdayCustomers.map((customer) => {
-                                                    const whatsappUrl = getBirthdayWhatsAppUrl(customer.name, customer.mobile);
+                                                    const whatsappUrl = getBirthdayWhatsAppUrl(
+                                                        customer.name,
+                                                        customer.mobile,
+                                                        birthdayMessageTemplate
+                                                    );
                                                     return (
                                                         <li key={customer.id} className="sm-feed-item">
                                                             <span
@@ -574,6 +614,13 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
                     onOpenPolicy={handleOpenInsuranceTab}
                 />
             )}
+
+            <BirthdayMessageModal
+                isOpen={showBirthdayMessageModal}
+                template={birthdayMessageTemplate}
+                onSave={handleSaveBirthdayMessage}
+                onClose={() => setShowBirthdayMessageModal(false)}
+            />
         </div>
     );
 };

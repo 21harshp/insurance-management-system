@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002/api';
 
 const api = axios.create({
     baseURL: API_BASE_URL,
@@ -63,7 +63,7 @@ export const healthInsuranceAPI = {
     getAll: (params) => api.get('/health-insurance', { params }),
     create: (data) => api.post('/health-insurance', data),
     update: (id, data) => api.put(`/health-insurance/${id}`, data),
-    delete: (id) => api.delete(`/health-insurance/${id}`),
+    delete: (id, password) => api.delete(`/health-insurance/${id}`, { data: { password } }),
 };
 
 // Motor Insurance APIs
@@ -71,7 +71,7 @@ export const motorInsuranceAPI = {
     getAll: (params) => api.get('/motor-insurance', { params }),
     create: (data) => api.post('/motor-insurance', data),
     update: (id, data) => api.put(`/motor-insurance/${id}`, data),
-    delete: (id) => api.delete(`/motor-insurance/${id}`),
+    delete: (id, password) => api.delete(`/motor-insurance/${id}`, { data: { password } }),
 };
 
 // Life Insurance APIs
@@ -79,7 +79,7 @@ export const lifeInsuranceAPI = {
     getAll: (params) => api.get('/life-insurance', { params }),
     create: (data) => api.post('/life-insurance', data),
     update: (id, data) => api.put(`/life-insurance/${id}`, data),
-    delete: (id) => api.delete(`/life-insurance/${id}`),
+    delete: (id, password) => api.delete(`/life-insurance/${id}`, { data: { password } }),
 };
 
 // File Upload API (Google Drive)

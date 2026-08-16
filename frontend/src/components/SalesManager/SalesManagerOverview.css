@@ -860,6 +860,42 @@
     color: #b45309;
 }
 
+.sm-birthday-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.sm-message-settings-btn {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    place-items: center;
+    color: #047857;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sm-message-settings-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.sm-message-settings-btn:hover {
+    background: rgba(16, 185, 129, 0.17);
+    box-shadow: 0 4px 10px rgba(5, 150, 105, 0.12);
+    transform: translateY(-1px);
+}
+
+.sm-message-settings-btn:focus-visible {
+    outline: 3px solid rgba(16, 185, 129, 0.2);
+    outline-offset: 2px;
+}
+
 .sm-panel-link-btn {
     padding: 0.4rem 0.75rem;
     font-size: 0.8125rem;

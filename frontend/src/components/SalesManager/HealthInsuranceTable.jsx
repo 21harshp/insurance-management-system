@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { healthInsuranceAPI, staffAPI } from '../../services/api';
-import { errorMessage, successMessage } from '../../utils/message';
+import { successMessage } from '../../utils/message';
 import { exportToExcel } from '../../utils/exportExcel';
+import DeleteConfirmModal from '../Common/DeleteConfirmModal';
 
 const HealthInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
     const [policies, setPolicies] = useState([]);
@@ -14,6 +15,10 @@ const HealthInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
     const [appliedCreatedBy, setAppliedCreatedBy] = useState('');
     const [staffList, setStaffList] = useState([]);
     const [expandedRow, setExpandedRow] = useState(null);
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const [deleteLoading, setDeleteLoading] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
+
 
 
 
@@ -41,20 +46,30 @@ const HealthInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
         }
     };
 
-    const handleDelete = async (policy) => {
+    const handleDelete = (policy) => {
+        setDeleteError('');
+        setDeleteTarget(policy);
+    };
+
+    const handleConfirmDelete = async (password) => {
+        if (!deleteTarget) return;
+
         try {
-            console.log(policy)
-            const response = await healthInsuranceAPI.delete(policy._id)
-            console.log(response)
+            setDeleteLoading(true);
+            setDeleteError('');
+            const response = await healthInsuranceAPI.delete(deleteTarget._id, password);
             if (response.status === 200) {
-                successMessage(response?.data?.data?.message || 'Policy deleted successfully')
-                fetchPolicies()
+                successMessage(response?.data?.message || 'Policy deleted successfully');
+                setDeleteTarget(null);
+                fetchPolicies();
             }
         } catch (err) {
             console.error('Failed to delete policy:', err);
-            errorMessage(err?.response?.data?.message || 'Failed to delete policy')
+            setDeleteError(err?.response?.data?.message || 'Failed to delete policy');
+        } finally {
+            setDeleteLoading(false);
         }
-    }
+    };
 
     // Fetch staff list for creator filter
     useEffect(() => {
@@ -430,6 +445,20 @@ const HealthInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
                     </table>
                 </div>
             )}
+
+            <DeleteConfirmModal
+                isOpen={!!deleteTarget}
+                title="Delete Health Policy"
+                message="Enter your login password to permanently delete this health insurance entry."
+                loading={deleteLoading}
+                error={deleteError}
+                onConfirm={handleConfirmDelete}
+                onClose={() => {
+                    if (deleteLoading) return;
+                    setDeleteTarget(null);
+                    setDeleteError('');
+                }}
+            />
         </div>
     );
 };

@@ -49,4 +49,24 @@ const isSalesManagerOrStaff = (req, res, next) => {
     next();
 };
 
-module.exports = { auth, isAdmin, isSalesManager, isSalesManagerOrStaff };
+// Require the caller's login password (used for destructive actions)
+const requireLoginPassword = async (req, res, next) => {
+    try {
+        const { password } = req.body || {};
+
+        if (!password) {
+            return res.status(400).json({ message: 'Password is required to delete this entry' });
+        }
+
+        const isMatch = await req.user.comparePassword(password);
+        if (!isMatch) {
+            return res.status(401).json({ message: 'Incorrect password' });
+        }
+
+        next();
+    } catch (error) {
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+module.exports = { auth, isAdmin, isSalesManager, isSalesManagerOrStaff, requireLoginPassword };

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const MotorInsurance = require('../models/MotorInsurance');
-const { auth } = require('../middleware/auth');
+const { auth, requireLoginPassword } = require('../middleware/auth');
 
 // Helper: resolve effective data owner (staff shares SM's data)
 const getOwnerId = (req) => {
@@ -121,7 +121,7 @@ router.put('/:id', auth, async (req, res) => {
 });
 
 // Delete motor insurance policy
-router.delete('/:id', auth, async (req, res) => {
+router.delete('/:id', auth, requireLoginPassword, async (req, res) => {
     try {
         const ownerId = getOwnerId(req);
         const policy = await MotorInsurance.findOneAndDelete({

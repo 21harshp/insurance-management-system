@@ -195,20 +195,25 @@ export const formatWhatsAppNumber = (mobile) => {
     return null;
 };
 
-export const getBirthdayWhatsAppMessage = (customerName) => {
-    const firstName = (customerName || 'there').trim().split(/\s+/)[0] || 'there';
-    return (
-        `Dear ${firstName},\n\n` +
-        `Wishing you a very Happy Birthday! 🎉\n\n` +
-        `May this special day bring you joy, good health, and prosperity. ` +
-        `Have a wonderful year ahead!\n\n` +
-        `Warm regards.`
-    );
+export const DEFAULT_BIRTHDAY_MESSAGE_TEMPLATE =
+    `Dear {customer_name},\n\n` +
+    `Wishing you a very Happy Birthday! 🎉\n\n` +
+    `May this special day bring you joy, good health, and prosperity. ` +
+    `Have a wonderful year ahead!\n\n` +
+    `Warm regards.`;
+
+export const getBirthdayWhatsAppMessage = (
+    customerName,
+    template = DEFAULT_BIRTHDAY_MESSAGE_TEMPLATE
+) => {
+    const name = String(customerName || 'there').trim() || 'there';
+    return String(template || DEFAULT_BIRTHDAY_MESSAGE_TEMPLATE)
+        .replace(/\{\s*customer_name\s*\}/gi, name);
 };
 
-export const getBirthdayWhatsAppUrl = (customerName, mobile) => {
+export const getBirthdayWhatsAppUrl = (customerName, mobile, template) => {
     const phone = formatWhatsAppNumber(mobile);
     if (!phone) return null;
-    const message = getBirthdayWhatsAppMessage(customerName);
+    const message = getBirthdayWhatsAppMessage(customerName, template);
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 };

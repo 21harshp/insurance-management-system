@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { lifeInsuranceAPI, staffAPI } from '../../services/api';
-import { errorMessage, successMessage } from '../../utils/message';
+import { successMessage } from '../../utils/message';
 import { exportToExcel } from '../../utils/exportExcel';
+import DeleteConfirmModal from '../Common/DeleteConfirmModal';
 
 const LifeInsuranceTable = ({ refreshTrigger, onEdit }) => {
     const [policies, setPolicies] = useState([]);
@@ -14,6 +15,10 @@ const LifeInsuranceTable = ({ refreshTrigger, onEdit }) => {
     const [appliedCreatedBy, setAppliedCreatedBy] = useState('');
     const [staffList, setStaffList] = useState([]);
     const [expandedRow, setExpandedRow] = useState(null);
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const [deleteLoading, setDeleteLoading] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
+
 
     const fetchPolicies = async () => {
         try {
@@ -78,16 +83,28 @@ const LifeInsuranceTable = ({ refreshTrigger, onEdit }) => {
         setAppliedCreatedBy('');
     };
 
-    const handleDelete = async (insurance) => {
+    const handleDelete = (insurance) => {
+        setDeleteError('');
+        setDeleteTarget(insurance);
+    };
+
+    const handleConfirmDelete = async (password) => {
+        if (!deleteTarget) return;
+
         try {
-            const response = await lifeInsuranceAPI.delete(insurance._id);
+            setDeleteLoading(true);
+            setDeleteError('');
+            const response = await lifeInsuranceAPI.delete(deleteTarget._id, password);
             if (response.status === 200) {
                 successMessage(response?.data?.message || 'Insurance deleted successfully');
+                setDeleteTarget(null);
                 fetchPolicies();
             }
         } catch (err) {
             console.error('Failed to delete insurance:', err);
-            errorMessage(err?.response?.data?.message || 'Failed to delete insurance');
+            setDeleteError(err?.response?.data?.message || 'Failed to delete insurance');
+        } finally {
+            setDeleteLoading(false);
         }
     };
 
@@ -414,6 +431,20 @@ const LifeInsuranceTable = ({ refreshTrigger, onEdit }) => {
                     </table>
                 </div>
             )}
+
+            <DeleteConfirmModal
+                isOpen={!!deleteTarget}
+                title="Delete Life Policy"
+                message="Enter your login password to permanently delete this life insurance entry."
+                loading={deleteLoading}
+                error={deleteError}
+                onConfirm={handleConfirmDelete}
+                onClose={() => {
+                    if (deleteLoading) return;
+                    setDeleteTarget(null);
+                    setDeleteError('');
+                }}
+            />
         </div>
     );
 };
