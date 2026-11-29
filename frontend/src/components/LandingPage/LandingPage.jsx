@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import './LandingPage.css';
 
+const androidApkFilename = 'IMSYSTEM-android app.apk';
+
 const useCounter = (end, duration) => {
     const [count, setCount] = useState(end);
     const ref = useRef(null);
@@ -150,6 +152,21 @@ const LandingPage = () => {
                                 <Link className="hero-btn-primary" to="/login">
                                     Get Started →
                                 </Link>
+                                <a
+                                    className="hero-btn-secondary hero-btn-android"
+                                    href={`${import.meta.env.BASE_URL}downloads/${encodeURIComponent(androidApkFilename)}`}
+                                    download={androidApkFilename}
+                                    aria-label="Download for Android"
+                                    aria-describedby="android-download-build"
+                                >
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" />
+                                    </svg>
+                                    <span className="hero-download-label">
+                                        Download for Android
+                                        <small id="android-download-build">Debug APK</small>
+                                    </span>
+                                </a>
                                 <a className="hero-btn-secondary" href="#features">
                                     Learn More ↓
                                 </a>

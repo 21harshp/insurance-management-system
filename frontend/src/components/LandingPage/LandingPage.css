@@ -526,6 +526,30 @@
     transform: translateY(-2px);
 }
 
+.hero-btn-android {
+    gap: 0.75rem;
+    padding: 0.625rem 1.25rem;
+    border-color: #c7d2fe;
+    background: rgba(255, 255, 255, 0.75);
+}
+
+.hero-btn-android svg {
+    flex-shrink: 0;
+    color: var(--primary);
+}
+
+.hero-download-label {
+    display: grid;
+    gap: 0.125rem;
+    text-align: left;
+    line-height: 1.4;
+}
+
+.hero-download-label small {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
 .hero-visual {
     display: flex;
     align-items: center;
