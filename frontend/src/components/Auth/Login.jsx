@@ -3,6 +3,23 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import './Login.css';
 
+const LoginIcon = ({ children, size = 20, className }) => (
+    <svg
+        className={className}
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+    >
+        {children}
+    </svg>
+);
+
 const Login = () => {
     const [userId, setUserId] = useState('');
     const [password, setPassword] = useState('');
@@ -13,114 +30,132 @@ const Login = () => {
     const { login } = useAuth();
     const navigate = useNavigate();
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        if (loading) return;
         setError('');
         setLoading(true);
 
-        const result = await login(userId, password);
-
-        if (result.success) {
-            // Get user from localStorage to check role
-            const userData = JSON.parse(localStorage.getItem('user'));
-            if (userData.role === 'admin') {
-                navigate('/admin');
-            } else {
-                navigate('/dashboard');
+        try {
+            const result = await login(userId, password);
+            if (!result.success) {
+                setError(result.message);
+                return;
             }
-        } else {
-            setError(result.message);
-        }
 
-        setLoading(false);
+            const { role } = JSON.parse(localStorage.getItem('user'));
+            navigate(role === 'admin' ? '/admin' : '/dashboard');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
-        <main className="login-container">
-            <div className="login-card">
-                <div className="login-header">
-                    <Link to="/" className="login-brand" aria-label="Insurance Management System home">
-                        <img src="/navbar.jpg" alt="" width="180" height="52" />
-                    </Link>
-                    <h1>Sign in</h1>
-                    <p>Enter the credentials provided by your administrator.</p>
-                </div>
+        <div className="login-container">
+            <header className="login-topbar">
+                <Link to="/" className="login-brand" aria-label="Insurance Management System home">
+                    <img
+                        src={`${import.meta.env.BASE_URL}navbar-green.png`}
+                        alt=""
+                        width="769"
+                        height="233"
+                    />
+                </Link>
+                <Link to="/" className="login-back">
+                    <LoginIcon size={18}><path d="M19 12H5m6-6-6 6 6 6" /></LoginIcon>
+                    Back to home
+                </Link>
+            </header>
 
-                {error && (
-                    <div className="alert alert-error" role="alert">
-                        {error}
-                    </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="login-form">
-                    <div className="form-group">
-                        <label className="form-label required" htmlFor="login-user">User ID</label>
-                        <input
-                            id="login-user"
-                            type="text"
-                            autoComplete="username"
-                            autoCapitalize="none"
-                            spellCheck={false}
-                            className="form-input"
-                            value={userId}
-                            onChange={(e) => setUserId(e.target.value)}
-                            placeholder="Enter your user ID"
-                            required
-                        />
+            <main className="login-layout">
+                <div className="login-card">
+                    <div className="login-header">
+                        <h1>Sign in</h1>
+                        <p>Use the User ID and password provided by your administrator.</p>
                     </div>
 
-                    <div className="form-group">
-                        <label className="form-label required" htmlFor="login-password">Password</label>
-                        <div className="login-password">
-                            <input
-                                id="login-password"
-                                type={showPassword ? 'text' : 'password'}
-                                className="form-input"
-                                autoComplete="current-password"
-                                value={password}
-                                onChange={(event) => setPassword(event.target.value)}
-                                placeholder="Enter your password"
-                                required
-                            />
-                            <button
-                                type="button"
-                                className="btn btn-icon login-password-toggle"
-                                onClick={() => setShowPassword((visible) => !visible)}
-                                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                aria-controls="login-password"
-                            >
-                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
-                                    <circle cx="12" cy="12" r="2.5" />
-                                    {showPassword && <path d="M3 3l18 18" />}
-                                </svg>
-                            </button>
+                    {error && (
+                        <div className="login-error" role="alert">
+                            <LoginIcon size={19}>
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M12 8v4m0 4h.01" />
+                            </LoginIcon>
+                            <span>{error}</span>
                         </div>
-                    </div>
+                    )}
 
-                    <button
-                        type="submit"
-                        className="btn btn-primary btn-lg w-full"
-                        disabled={loading}
-                    >
-                        {loading ? (
-                            <>
-                                <div className="spinner spinner-sm"></div>
-                                Signing in...
-                            </>
-                        ) : (
-                            'Sign In'
-                        )}
-                    </button>
-                </form>
+                    <form onSubmit={handleSubmit} className="login-form">
+                        <div className="login-field">
+                            <label htmlFor="login-user">User ID</label>
+                            <div className="login-input-wrap">
+                                <LoginIcon className="login-field-icon">
+                                    <circle cx="12" cy="8" r="3.25" />
+                                    <path d="M5.5 20v-1.25A4.75 4.75 0 0 1 10.25 14h3.5a4.75 4.75 0 0 1 4.75 4.75V20" />
+                                </LoginIcon>
+                                <input
+                                    id="login-user"
+                                    name="username"
+                                    type="text"
+                                    autoComplete="username"
+                                    autoCapitalize="none"
+                                    spellCheck={false}
+                                    className="login-input"
+                                    value={userId}
+                                    onChange={(event) => setUserId(event.target.value)}
+                                    placeholder="Enter your user ID"
+                                    required
+                                />
+                            </div>
+                        </div>
 
-                <div className="login-footer">
-                    <p className="text-muted text-center">
-                        For password assistance, contact your administrator
-                    </p>
+                        <div className="login-field">
+                            <label htmlFor="login-password">Password</label>
+                            <div className="login-input-wrap login-password">
+                                <LoginIcon className="login-field-icon">
+                                    <rect x="5.5" y="11" width="13" height="9" rx="2" />
+                                    <path d="M8 11V8a4 4 0 0 1 8 0v3m-4 4v1.5" />
+                                </LoginIcon>
+                                <input
+                                    id="login-password"
+                                    name="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    className="login-input"
+                                    autoComplete="current-password"
+                                    value={password}
+                                    onChange={(event) => setPassword(event.target.value)}
+                                    placeholder="Enter your password"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    className="login-password-toggle"
+                                    onClick={() => setShowPassword((visible) => !visible)}
+                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                    aria-controls="login-password"
+                                >
+                                    <LoginIcon>
+                                        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                                        <circle cx="12" cy="12" r="2.5" />
+                                        {showPassword && <path d="M3 3l18 18" />}
+                                    </LoginIcon>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" className="login-submit" disabled={loading}>
+                            {loading ? (
+                                <><span className="login-spinner" aria-hidden="true" /> Signing in…</>
+                            ) : (
+                                <>Sign in <LoginIcon size={18}><path d="M5 12h14m-6-6 6 6-6 6" /></LoginIcon></>
+                            )}
+                        </button>
+                    </form>
+
+                    <p className="login-help">For password assistance, contact your administrator.</p>
                 </div>
-            </div>
-        </main>
+                <div className="login-visual" aria-hidden="true" />
+            </main>
+        </div>
     );
 };
 

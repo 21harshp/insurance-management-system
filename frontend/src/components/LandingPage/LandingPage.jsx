@@ -1,432 +1,422 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './LandingPage.css';
 
-const androidApkFilename = 'IMSYSTEM-android app.apk';
+const apkFilename = 'IMSYSTEM-android app.apk';
+const apkUrl = `${import.meta.env.BASE_URL}downloads/${encodeURIComponent(apkFilename)}`;
 
-const useCounter = (end, duration) => {
-    const [count, setCount] = useState(end);
-    const ref = useRef(null);
+const iconPaths = {
+    arrow: 'M4 12h15m-6-6 6 6-6 6',
+    diagonal: 'M6 18 18 6M8 6h10v10',
+    download: 'M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4',
+    grid: 'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z',
+    health: 'M3 12h4l3-6 4 12 3-6h4',
+    motor: 'M5 17v2m14-2v2M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v4H3zm0 0h18M7 15h1m8 0h1',
+    life: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Zm-3-10 2 2 4-4',
+    tasks: 'M9 11l3 3 8-8m0 7v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',
+    calendar: 'M7 3v4m10-4v4M4 10h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2 9h2m4 0h2m-8 3h2',
+    document: 'M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10m-7-7v7h7m-7-7 7 7M8 14h8m-8 3h5',
+    phone: 'M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 15h2',
+    menu: 'M4 7h16M4 12h16M4 17h16',
+    close: 'm6 6 12 12M18 6 6 18',
+};
 
-    useEffect(() => {
-        const element = ref.current;
-        if (!element || !('IntersectionObserver' in window)
-            || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+const policyTypes = [
+    { key: 'health', name: 'Health', count: 48, description: 'Keep policyholder details, providers, premiums, and renewal dates together.' },
+    { key: 'motor', name: 'Motor', count: 32, description: 'Find vehicle registrations, insurers, and policy documents in one record.' },
+    { key: 'life', name: 'Life', count: 24, description: 'Track nominees, premium schedules, and maturity details for each policy.' },
+];
 
-        let frame;
-        const observer = new IntersectionObserver(([entry]) => {
-            if (!entry.isIntersecting) return;
-            observer.disconnect();
-            let start;
-            const tick = (now) => {
-                start ??= now;
-                const progress = Math.min((now - start) / duration, 1);
-                setCount(Math.floor(end * progress));
-                if (progress < 1) frame = requestAnimationFrame(tick);
-            };
-            frame = requestAnimationFrame(tick);
-        }, { threshold: 0.5 });
+const workflow = [
+    { icon: 'document', title: 'Start with the policy document', description: 'Upload a PDF or image to autofill supported fields, then review the details before saving.' },
+    { icon: 'calendar', title: 'See who needs a follow-up', description: 'View upcoming renewals and customer birthdays from the dashboard.' },
+    { icon: 'tasks', title: 'Give each task an owner', description: 'Assign work to staff, check its status, and review completed tasks in history.' },
+];
 
-        observer.observe(element);
-        return () => {
-            observer.disconnect();
-            cancelAnimationFrame(frame);
-        };
-    }, [end, duration]);
+const sampleRenewals = [
+    { initials: 'AM', name: 'Aarav Mehta', type: 'Health', date: '12 Jun' },
+    { initials: 'NS', name: 'Neha Shah', type: 'Motor', date: '15 Jun' },
+    { initials: 'RP', name: 'Riya Patel', type: 'Life', date: '19 Jun' },
+];
 
-    return [count, ref];
+const Icon = ({ name, size = 20, className }) => (
+    <svg
+        className={className}
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+    >
+        <path d={iconPaths[name]} />
+    </svg>
+);
+
+const Brand = ({ onClick }) => (
+    <Link className="lp-brand" to="/" onClick={onClick}>
+        <img
+            src={`${import.meta.env.BASE_URL}navbar-green.png`}
+            alt="Insurance Management System home"
+            width="769"
+            height="233"
+        />
+    </Link>
+);
+
+const AndroidDownload = ({ className }) => (
+    <a className={className} href={apkUrl} download={apkFilename} aria-describedby="android-build">
+        <Icon name="download" size={19} />
+        Download for Android
+    </a>
+);
+
+const previewViews = [
+    { id: 'overview', label: 'Overview', title: 'Portfolio overview', icon: 'grid' },
+    { id: 'renewals', label: 'Renewals', title: 'Renewal calendar', icon: 'calendar' },
+    { id: 'tasks', label: 'Team tasks', title: 'Team task list', icon: 'tasks' },
+];
+
+const sampleTasks = [
+    { title: 'Review policy documents', owner: 'Anika Rao', status: 'In progress' },
+    { title: 'Follow up on motor renewal', owner: 'Dev Patel', status: 'Pending' },
+    { title: 'Update nominee details', owner: 'Anika Rao', status: 'Done' },
+];
+
+const RenewalList = () => (
+    <ul className="lp-preview-list">
+        {sampleRenewals.map(({ initials, name, type, date }) => (
+            <li key={name}>
+                <span className="lp-preview-initials" aria-hidden="true">{initials}</span>
+                <span className="lp-preview-customer">{name}<small>{type} insurance</small></span>
+                <span className="lp-preview-status" data-status="Pending">{date}</span>
+            </li>
+        ))}
+    </ul>
+);
+
+const PolicyDistribution = () => (
+    <div className="lp-preview-distribution">
+        <h3>Policies by type</h3>
+        <div className="lp-preview-bars" aria-hidden="true">
+            {policyTypes.map(({ key, count }) => (
+                <span key={key} data-type={key} style={{ flexGrow: count }} />
+            ))}
+        </div>
+        <dl className="lp-preview-legend">
+            {policyTypes.map(({ key, name, count }) => (
+                <div key={key} data-type={key}>
+                    <dt><i aria-hidden="true" />{name}</dt>
+                    <dd>{count}</dd>
+                </div>
+            ))}
+        </dl>
+    </div>
+);
+
+const WorkspacePreview = () => {
+    const [activeView, setActiveView] = useState(0);
+    const previewId = useId();
+
+    const navigatePreview = (event) => {
+        let next;
+        switch (event.key) {
+            case 'ArrowRight':
+                next = (activeView + 1) % previewViews.length;
+                break;
+            case 'ArrowLeft':
+                next = (activeView + previewViews.length - 1) % previewViews.length;
+                break;
+            case 'Home':
+                next = 0;
+                break;
+            case 'End':
+                next = previewViews.length - 1;
+                break;
+            default:
+                return;
+        }
+        event.preventDefault();
+        setActiveView(next);
+        event.currentTarget.querySelectorAll('[role="tab"]')[next].focus();
+    };
+
+    return (
+        <figure className="lp-preview" aria-label="Illustrative insurance workspace">
+            <div className="lp-preview-stage">
+                <div className="lp-preview-window">
+                    <div className="lp-preview-topbar">
+                        <span className="lp-preview-dots" aria-hidden="true"><i /><i /><i /></span>
+                        <span>IMSYSTEM Workspace</span>
+                        <span className="lp-preview-sample">Sample data</span>
+                    </div>
+                    <div className="lp-preview-tabs" role="tablist" aria-label="Explore the workspace preview" onKeyDown={navigatePreview}>
+                        {previewViews.map(({ id, label, icon }, index) => (
+                            <button
+                                key={id}
+                                id={`${previewId}-${id}`}
+                                type="button"
+                                role="tab"
+                                aria-selected={activeView === index}
+                                aria-controls={`${previewId}-panel-${id}`}
+                                tabIndex={activeView === index ? 0 : -1}
+                                onClick={() => setActiveView(index)}
+                            >
+                                <Icon name={icon} size={15} /> {label}
+                            </button>
+                        ))}
+                    </div>
+                    {previewViews.map(({ id, title }, index) => (
+                        <div
+                            key={id}
+                            className="lp-preview-main"
+                            id={`${previewId}-panel-${id}`}
+                            role="tabpanel"
+                            aria-labelledby={`${previewId}-${id}`}
+                            tabIndex={0}
+                            hidden={activeView !== index}
+                        >
+                            {activeView === index && (
+                                <>
+                                    <h2>{title}</h2>
+                                    {id === 'overview' && (
+                                        <>
+                                            <div className="lp-preview-totals">
+                                                <div><span>Total policies</span><strong>104</strong></div>
+                                                <div><span>Renewals due</span><strong>8</strong></div>
+                                                <div><span>Open tasks</span><strong>5</strong></div>
+                                            </div>
+                                            <div className="lp-preview-widgets">
+                                                <PolicyDistribution />
+                                                <div className="lp-preview-panel">
+                                                    <h3>Upcoming renewals</h3>
+                                                    <RenewalList />
+                                                </div>
+                                            </div>
+                                        </>
+                                    )}
+                                    {id === 'renewals' && (
+                                        <div className="lp-preview-panel">
+                                            <h3>Next renewals</h3>
+                                            <RenewalList />
+                                        </div>
+                                    )}
+                                    {id === 'tasks' && (
+                                        <div className="lp-preview-panel">
+                                            <ul className="lp-preview-list">
+                                                {sampleTasks.map(({ title, owner, status }) => (
+                                                    <li key={title}>
+                                                        <span className="lp-preview-customer">{title}<small>{owner}</small></span>
+                                                        <span className="lp-preview-status" data-status={status}>{status}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </figure>
+    );
 };
 
 const LandingPage = () => {
-    const [scrolled, setScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
-    const menuRef = useRef(null);
-
-    // Navbar scroll effect
-    useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 50);
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-    // Scroll reveal (Intersection Observer)
-    useEffect(() => {
-        if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('visible');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            },
-            { threshold: 0.15, rootMargin: '0px 0px -50px 0px' }
-        );
-
-        const elements = document.querySelectorAll('.reveal');
-        elements.forEach((el) => el.classList.add('will-reveal'));
-        elements.forEach((el) => observer.observe(el));
-        return () => elements.forEach((el) => observer.unobserve(el));
-    }, []);
-
-    const [policies, policiesRef] = useCounter(10000, 2200);
-    const [satisfaction, satisfactionRef] = useCounter(99, 1800);
-    const [claims, claimsRef] = useCounter(5000, 2000);
-    const [support, supportRef] = useCounter(24, 1200);
-
+    const page = useRef(null);
+    const header = useRef(null);
+    const menuButton = useRef(null);
     const closeMenu = () => setMenuOpen(false);
 
+    useEffect(() => {
+        if (!menuOpen) return;
+
+        const dismissOutside = (event) => {
+            if (!header.current?.contains(event.target)) setMenuOpen(false);
+        };
+        document.addEventListener('pointerdown', dismissOutside);
+        return () => document.removeEventListener('pointerdown', dismissOutside);
+    }, [menuOpen]);
+
+    useEffect(() => {
+        if (!('IntersectionObserver' in window)
+            || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+
+        const elements = Array.from(page.current.querySelectorAll('[data-lp-reveal]'))
+            .filter((element) => element.getBoundingClientRect().top >= window.innerHeight);
+        const observer = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                entry.target.classList.remove('lp-awaiting-reveal');
+                entry.target.classList.add('lp-revealed');
+                observer.unobserve(entry.target);
+            }
+        }, { threshold: 0.08 });
+
+        for (const element of elements) {
+            element.classList.add('lp-awaiting-reveal');
+            observer.observe(element);
+        }
+        return () => {
+            observer.disconnect();
+            for (const element of elements) element.classList.remove('lp-awaiting-reveal', 'lp-revealed');
+        };
+    }, []);
+
     return (
-        <div className="landing-page">
-            <nav
-                className={`landing-nav${scrolled ? ' scrolled' : ''}${menuOpen ? ' menu-open' : ''}`}
-                aria-label="Main navigation"
+        <div className="lp-page" ref={page}>
+            <a className="lp-skip" href="#landing-content">Skip to content</a>
+            <header
+                className="lp-header"
+                ref={header}
                 onKeyDown={(event) => {
                     if (event.key === 'Escape' && menuOpen) {
                         closeMenu();
-                        menuRef.current?.focus();
+                        menuButton.current?.focus();
                     }
                 }}
                 onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget)) closeMenu();
                 }}
             >
-                <Link className="nav-logo" to="/" onClick={closeMenu}>
-                    <img src="/navbar.jpg" alt="Insurance Management System home" />
-                </Link>
-                <button
-                    type="button"
-                    className="nav-menu-toggle"
-                    ref={menuRef}
-                    aria-expanded={menuOpen}
-                    aria-controls="landing-nav-links"
-                    onClick={() => setMenuOpen((open) => !open)}
-                >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                        <path d={menuOpen ? 'm6 6 12 12M18 6 6 18' : 'M4 6h16M4 12h16M4 18h16'} />
-                    </svg>
-                    Menu
-                </button>
-                <div className="nav-actions">
-                    <div className="nav-links" id="landing-nav-links">
-                        <a className="nav-link" href="#features" onClick={closeMenu}>Features</a>
-                        <Link className="nav-link" to="/pricing">Pricing</Link>
-                        <a className="nav-link" href="#how-it-works" onClick={closeMenu}>How It Works</a>
-                        <a className="nav-link" href="#testimonials" onClick={closeMenu}>Testimonials</a>
-                    </div>
-                    <Link className="nav-cta" to="/login">Sign In <span aria-hidden="true">→</span></Link>
+                <div className="lp-shell lp-header-inner">
+                    <Brand onClick={closeMenu} />
+                    <button
+                        className="lp-menu-button"
+                        ref={menuButton}
+                        type="button"
+                        aria-label="Menu"
+                        aria-controls="landing-navigation"
+                        aria-expanded={menuOpen}
+                        onClick={() => setMenuOpen((open) => !open)}
+                    >
+                        <Icon name={menuOpen ? 'close' : 'menu'} size={22} />
+                    </button>
+                    <nav
+                        id="landing-navigation"
+                        className={`lp-nav${menuOpen ? ' lp-nav-open' : ''}`}
+                        aria-label="Main navigation"
+                    >
+                        <a href="#features" onClick={closeMenu}>Platform</a>
+                        <a href="#how-it-works" onClick={closeMenu}>Workflow</a>
+                        <a href="#android" onClick={closeMenu}>Android</a>
+                        <Link to="/pricing" onClick={closeMenu}>Pricing</Link>
+                    </nav>
+                    <Link className="lp-header-signin" to="/login">Sign in <Icon name="diagonal" size={16} /></Link>
                 </div>
-            </nav>
+            </header>
 
-            {/* ── Hero ── */}
-            <main>
-                <section className="hero-section">
-                    <div className="hero-particles">
-                        <div className="particle particle-1" />
-                        <div className="particle particle-2" />
-                        <div className="particle particle-3" />
-                        <div className="particle particle-4" />
-                        <div className="particle particle-5" />
-                    </div>
-
-                    <div className="hero-content">
-                        <div className="hero-text">
-                            <div className="hero-badge">
-                                <span className="hero-badge-dot" />
-                                Trusted Insurance Platform
-                            </div>
-                            <h1 className="hero-title">
-                                Manage Your<br />
-                                <span className="gradient-text">Insurance Policies</span><br />
-                                With Confidence
-                            </h1>
-                            <p className="hero-subtitle">
-                                Streamline your insurance operations with our powerful management system.
-                                From health to motor and life insurance — everything in one place.
+            <main id="landing-content" tabIndex={-1}>
+                <section className="lp-hero-area" aria-labelledby="landing-title">
+                    <div className="lp-shell lp-hero">
+                        <div className="lp-hero-copy">
+                            <p className="lp-eyebrow"><span aria-hidden="true" /> Made for insurance teams</p>
+                            <h1 id="landing-title">Every policy.<br /><em>In its place.</em></h1>
+                            <p className="lp-hero-description">
+                                Manage health, motor, and life policies in one workspace. Keep upcoming renewals and your team’s next steps in view.
                             </p>
-                            <p className="hero-subtitle" style={{ marginTop: '-30px', color: '#1e3867' }}>
-                                Your privacy is our priority. Enterprise-grade security included.
-                            </p>
-                            <div className="hero-buttons">
-                                <Link className="hero-btn-primary" to="/login">
-                                    Get Started →
+                            <div className="lp-actions">
+                                <Link className="lp-button lp-button-primary" to="/login">
+                                    Open workspace <Icon name="arrow" size={19} />
                                 </Link>
-                                <a
-                                    className="hero-btn-secondary hero-btn-android"
-                                    href={`${import.meta.env.BASE_URL}downloads/${encodeURIComponent(androidApkFilename)}`}
-                                    download={androidApkFilename}
-                                    aria-label="Download for Android"
-                                    aria-describedby="android-download-build"
-                                >
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                        <path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" />
-                                    </svg>
-                                    <span className="hero-download-label">
-                                        Download for Android
-                                        <small id="android-download-build">Debug APK</small>
-                                    </span>
-                                </a>
-                                <a className="hero-btn-secondary" href="#features">
-                                    Learn More ↓
-                                </a>
-                            </div>
-                            <div className="hero-trust">
-                                <span className="trust-item">
-                                    <span className="trust-icon">🔒</span> Secure & Encrypted
-                                </span>
-                                <span className="trust-item">
-                                    <span className="trust-icon">⚡</span> Lightning Fast
-                                </span>
-                                <span className="trust-item">
-                                    <span className="trust-icon">🌐</span> Cloud Based
-                                </span>
+                                <AndroidDownload className="lp-button lp-button-outline" />
                             </div>
                         </div>
+                        <WorkspacePreview />
+                    </div>
+                </section>
 
-                        <div className="hero-visual">
-                            <div className="hero-logo-wrapper">
-                                <div className="hero-logo-glow" />
-                                <div className="hero-logo-ring" />
-                                <div className="hero-logo-ring-2" />
-                                <img src="/logo.jpg" alt="Insurance Management System" className="hero-logo" />
+                <section className="lp-platform" id="features" aria-labelledby="platform-title">
+                    <div className="lp-shell">
+                        <div className="lp-section-heading" data-lp-reveal>
+                            <div>
+                                <p className="lp-eyebrow"><span aria-hidden="true" /> Policy management</p>
+                                <h2 id="platform-title">One view of your portfolio.</h2>
                             </div>
+                            <p>Search and filter records across three insurance types, then export the results to Excel when you need them.</p>
+                        </div>
+                        <div className="lp-policy-grid">
+                            {policyTypes.map(({ key, name, description }, index) => (
+                                <article className="lp-policy-card" data-type={key} key={key} data-lp-reveal style={{ '--lp-reveal-delay': `${index * 90}ms` }}>
+                                    <span className="lp-policy-icon"><Icon name={key} size={24} /></span>
+                                    <h3>{name} insurance</h3>
+                                    <p>{description}</p>
+                                </article>
+                            ))}
                         </div>
                     </div>
                 </section>
 
-                {/* ── Features ── */}
-                <section className="landing-section features-section" id="features">
-                    <div className="section-header reveal">
-                        <span className="section-badge">✦ Our Services</span>
-                        <h2 className="section-title">Comprehensive Insurance Coverage</h2>
-                        <p className="section-subtitle">
-                            We offer a wide range of insurance products designed to protect what matters most to you and your loved ones.
-                        </p>
+                <section className="lp-shell lp-workflow" id="how-it-works" aria-labelledby="workflow-title">
+                    <div className="lp-workflow-copy" data-lp-reveal>
+                        <p className="lp-eyebrow"><span aria-hidden="true" /> Day-to-day workflow</p>
+                        <h2 id="workflow-title">From new policy<br className="lp-workflow-break" /> to next renewal.</h2>
+                        <ul className="lp-workflow-list">
+                            {workflow.map(({ icon, title, description }) => (
+                                <li key={icon}>
+                                    <span className="lp-workflow-icon"><Icon name={icon} size={20} /></span>
+                                    <div><h3>{title}</h3><p>{description}</p></div>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
-
-                    <div className="features-grid">
-                        <div className="feature-card reveal reveal-delay-1">
-                            <div className="feature-icon">
-                                <img src="/health-insurance.png" alt="Health Insurance" />
-                            </div>
-                            <h3 className="feature-title">Health Insurance</h3>
-                            <p className="feature-desc">
-                                Comprehensive healthcare coverage with cashless hospitalization, preventive care, and critical illness protection for your entire family.
-                            </p>
-                            <Link className="feature-link" to="/pricing">
-                                Explore Plans →
-                            </Link>
-                        </div>
-
-                        <div className="feature-card reveal reveal-delay-2">
-                            <div className="feature-icon">
-                                <img src="/motor-insurance.png" alt="Motor Insurance" />
-                            </div>
-                            <h3 className="feature-title">Motor Insurance</h3>
-                            <p className="feature-desc">
-                                Complete protection for your vehicles with collision coverage, third-party liability, roadside assistance, and hassle-free claim settlement.
-                            </p>
-                            <Link className="feature-link" to="/pricing">
-                                Explore Plans →
-                            </Link>
-                        </div>
-
-                        <div className="feature-card reveal reveal-delay-3">
-                            <div className="feature-icon">
-                                <img src="/life-insurance.png" alt="Life Insurance" />
-                            </div>
-                            <h3 className="feature-title">Life Insurance</h3>
-                            <p className="feature-desc">
-                                Secure your family's future with term life, whole life, and endowment plans. Flexible premiums with guaranteed returns and tax benefits.
-                            </p>
-                            <Link className="feature-link" to="/pricing">
-                                Explore Plans →
-                            </Link>
-                        </div>
+                    <div className="lp-workflow-visual" data-lp-reveal>
+                        <img
+                            src={`${import.meta.env.BASE_URL}landing-workspace.webp`}
+                            alt="Two colleagues reviewing a policy document at a desk"
+                            width="1200"
+                            height="960"
+                            loading="lazy"
+                            decoding="async"
+                        />
                     </div>
                 </section>
 
-                {/* ── Stats ── */}
-                <section className="landing-section stats-section">
-                    <div className="section-header reveal">
-                        <span className="section-badge" style={{ color: 'rgba(255,255,255,0.9)', background: 'rgba(255,255,255,0.1)' }}>
-                            📊 By The Numbers
-                        </span>
-                        <h2 className="section-title" style={{ color: 'white' }}>Trusted by Thousands</h2>
-                        <p className="section-subtitle" style={{ color: 'rgba(255,255,255,0.7)' }}>
-                            Our numbers speak for themselves — delivering excellence in insurance management every day.
-                        </p>
-                    </div>
-
-                    <div className="stats-grid">
-                        <div className="stat-item reveal reveal-delay-1" ref={policiesRef}>
-                            <span className="stat-icon">📋</span>
-                            <div className="stat-number">{policies.toLocaleString()}+</div>
-                            <div className="stat-label">Policies Managed</div>
+                <section className="lp-shell lp-android" id="android" aria-labelledby="android-title">
+                    <div className="lp-android-panel" data-lp-reveal>
+                        <div className="lp-android-copy">
+                            <span className="lp-android-icon"><Icon name="phone" size={25} /></span>
+                            <h2 id="android-title">Your workspace on Android.</h2>
+                            <p>Download IMSYSTEM and sign in with your existing account.</p>
+                            <div className="lp-android-action">
+                                <AndroidDownload className="lp-button lp-button-lime" />
+                                <small id="android-build">Android APK · Debug build</small>
+                            </div>
                         </div>
-                        <div className="stat-item reveal reveal-delay-2" ref={satisfactionRef}>
-                            <span className="stat-icon">⭐</span>
-                            <div className="stat-number">{satisfaction}%</div>
-                            <div className="stat-label">Client Satisfaction</div>
-                        </div>
-                        <div className="stat-item reveal reveal-delay-3" ref={claimsRef}>
-                            <span className="stat-icon">✅</span>
-                            <div className="stat-number">{claims.toLocaleString()}+</div>
-                            <div className="stat-label">Claims Processed</div>
-                        </div>
-                        <div className="stat-item reveal reveal-delay-4" ref={supportRef}>
-                            <span className="stat-icon">🕐</span>
-                            <div className="stat-number">{support}/7</div>
-                            <div className="stat-label">Customer Support</div>
-                        </div>
-                    </div>
-                </section>
-
-                {/* ── How It Works ── */}
-                <section className="landing-section how-section" id="how-it-works">
-                    <div className="section-header reveal">
-                        <span className="section-badge">🚀 Simple Process</span>
-                        <h2 className="section-title">How It Works</h2>
-                        <p className="section-subtitle">
-                            Get started with your insurance journey in three simple steps.
-                        </p>
-                    </div>
-
-                    <div className="how-grid">
-                        <div className="how-step reveal reveal-delay-1">
-                            <div className="how-step-number">1</div>
-                            <span className="how-step-icon">👤</span>
-                            <h3 className="how-step-title">Create Account</h3>
-                            <p className="how-step-desc">
-                                Sign up with your credentials and get instant access to the management platform.
-                            </p>
-                        </div>
-
-                        <div className="how-step reveal reveal-delay-2">
-                            <div className="how-step-number">2</div>
-                            <span className="how-step-icon">📝</span>
-                            <h3 className="how-step-title">Choose Your Plan</h3>
-                            <p className="how-step-desc">
-                                Browse health, motor, and life insurance options and select the best plan for your needs.
-                            </p>
-                        </div>
-
-                        <div className="how-step reveal reveal-delay-3">
-                            <div className="how-step-number">3</div>
-                            <span className="how-step-icon">🎉</span>
-                            <h3 className="how-step-title">Get Covered</h3>
-                            <p className="how-step-desc">
-                                Submit your policy and enjoy comprehensive coverage with easy claim management.
-                            </p>
-                        </div>
-                    </div>
-                </section>
-
-                {/* ── Testimonials ── */}
-                <section className="landing-section testimonials-section" id="testimonials">
-                    <div className="section-header reveal">
-                        <span className="section-badge">💬 Testimonials</span>
-                        <h2 className="section-title">What Our Clients Say</h2>
-                        <p className="section-subtitle">
-                            Don't just take our word for it — hear from some of our satisfied policyholders.
-                        </p>
-                    </div>
-
-                    <div className="testimonials-grid">
-                        <div className="testimonial-card reveal reveal-delay-1">
-                            <div className="testimonial-stars">⭐⭐⭐⭐⭐</div>
-                            <p className="testimonial-text">
-                                "This platform has made managing our company's insurance policies incredibly simple. The dashboard is intuitive and the claim process is seamless."
-                            </p>
-                            <div className="testimonial-author">
-                                <div className="testimonial-avatar">R</div>
-                                <div>
-                                    <div className="testimonial-name">Rahul Sharma</div>
-                                    <div className="testimonial-role">Business Owner</div>
+                        <div className="lp-android-art" aria-hidden="true">
+                            <div className="lp-device">
+                                <div className="lp-device-screen">
+                                    <img src={`${import.meta.env.BASE_URL}logo-green.png`} alt="" width="710" height="732" loading="lazy" decoding="async" />
                                 </div>
                             </div>
                         </div>
-
-                        <div className="testimonial-card reveal reveal-delay-2">
-                            <div className="testimonial-stars">⭐⭐⭐⭐⭐</div>
-                            <p className="testimonial-text">
-                                "Switched to this system six months ago and it has transformed our workflow. The real-time tracking and reports save us hours every week."
-                            </p>
-                            <div className="testimonial-author">
-                                <div className="testimonial-avatar">P</div>
-                                <div>
-                                    <div className="testimonial-name">Priya Patel</div>
-                                    <div className="testimonial-role">Sales Manager</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="testimonial-card reveal reveal-delay-3">
-                            <div className="testimonial-stars">⭐⭐⭐⭐⭐</div>
-                            <p className="testimonial-text">
-                                "Outstanding support and a clean interface. Filing and renewing policies takes minutes instead of days. Highly recommend for any insurance team."
-                            </p>
-                            <div className="testimonial-author">
-                                <div className="testimonial-avatar">A</div>
-                                <div>
-                                    <div className="testimonial-name">Amit Desai</div>
-                                    <div className="testimonial-role">Insurance Agent</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-
-                {/* ── CTA ── */}
-                <section className="cta-section">
-                    <div className="cta-content reveal">
-                        <h2 className="cta-title">Ready to Get Started?</h2>
-                        <p className="cta-subtitle">
-                            Join thousands of satisfied users and take control of your insurance management today.
-                        </p>
-                        <Link className="cta-btn" to="/login">
-                            Start Managing Policies →
-                        </Link>
                     </div>
                 </section>
             </main>
 
-            {/* ── Footer ── */}
-            <footer className="landing-footer">
-                <div className="footer-content">
-                    <div className="footer-brand">
-                        <img src="/navbar.jpg" alt="Insurance Management System" />
-                        <p>
-                            A comprehensive platform for managing health, motor, and life insurance policies
-                            with real-time tracking, analytics, and seamless claim processing.
-                        </p>
+            <footer className="lp-footer">
+                <div className="lp-shell">
+                    <div className="lp-footer-top">
+                        <div className="lp-footer-about">
+                            <Brand />
+                            <p>Policy and team management for insurance agencies.</p>
+                        </div>
+                        <nav aria-label="Footer navigation">
+                            <a href="#features">Platform</a>
+                            <a href="#how-it-works">Workflow</a>
+                            <Link to="/pricing">Pricing</Link>
+                        </nav>
+                        <div className="lp-footer-contact">
+                            <a href="mailto:mlcandteam@gmail.com">mlcandteam@gmail.com</a>
+                            <a href="tel:+919825384548">+91 98253 84548</a>
+                        </div>
                     </div>
-
-                    <div className="footer-col">
-                        <h4>Products</h4>
-                        <a href="#features">Health Insurance</a>
-                        <a href="#features">Motor Insurance</a>
-                        <a href="#features">Life Insurance</a>
-                    </div>
-
-                    <div className="footer-col">
-                        <h4>Company</h4>
-                        <a href="#how-it-works">About Us</a>
-                        <a href="#testimonials">Testimonials</a>
-                        <a href="#features">Services</a>
-                    </div>
-
-                    <div className="footer-col">
-                        <h4>Contact Us</h4>
-                        <a href="mailto:mlcandteam@gmail.com">📧 mlcandteam@gmail.com</a>
-                        <a href="tel:+919825384548">📱 +91 9825384548</a>
-                    </div>
-                </div>
-
-                <div className="footer-bottom">
-                    <span>© 2026 Insurance Management System. All rights reserved.</span>
+                    <p className="lp-footer-bottom">© {new Date().getFullYear()} IMSYSTEM</p>
                 </div>
             </footer>
         </div>
