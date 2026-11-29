@@ -1,19 +1,6 @@
-.birthday-message-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1200;
-    display: grid;
-    padding: 1.25rem;
-    place-items: center;
-    background: rgba(15, 23, 42, 0.56);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    animation: fadeIn 160ms ease;
-}
-
-.birthday-message-modal {
-    width: min(880px, 100%);
-    max-height: calc(100vh - 2.5rem);
+dialog.modal.birthday-message-modal {
+    width: min(880px, calc(100% - 1rem));
+    padding: 0;
     overflow: auto;
     color: #0f172a;
     background: #fff;
@@ -353,22 +340,9 @@
         grid-template-columns: 1fr;
     }
 
-    .birthday-message-preview {
-        display: none;
-    }
 }
 
 @media (max-width: 500px) {
-    .birthday-message-overlay {
-        padding: 0;
-        place-items: end center;
-    }
-
-    .birthday-message-modal {
-        max-height: 92vh;
-        border-radius: 20px 20px 0 0;
-    }
-
     .birthday-message-header,
     .birthday-message-content,
     .birthday-message-actions {

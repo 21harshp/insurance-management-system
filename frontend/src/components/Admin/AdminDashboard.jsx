@@ -1,8 +1,11 @@
-import { useState, useEffect } from 'react';
+import Modal from '../Common/Modal';
+import ConfirmAction from '../Common/ConfirmAction';
+import { useState, useEffect, useRef } from 'react';
 import Navbar from '../Common/Navbar';
 import SalesManagerForm from './SalesManagerForm';
 import SalesManagerTable from './SalesManagerTable';
 import { userAPI } from '../../services/api';
+import { errorMessage, successMessage } from '../../utils/message';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
@@ -10,18 +13,23 @@ const AdminDashboard = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [showModal, setShowModal] = useState(false);
+    const [creatingManager, setCreatingManager] = useState(false);
+    const [deleteId, setDeleteId] = useState(null);
+    const latestRequest = useRef(0);
 
     const fetchSalesManagers = async () => {
+        const request = ++latestRequest.current;
         try {
-            setLoading(true);
             const response = await userAPI.getSalesManagers();
-            setSalesManagers(response.data);
-            setError('');
+            if (request === latestRequest.current) {
+                setSalesManagers(response.data);
+                setError('');
+            }
         } catch (err) {
-            setError('Failed to fetch sales managers');
+            if (request === latestRequest.current) setError('Failed to load sales managers.');
             console.error(err);
         } finally {
-            setLoading(false);
+            if (request === latestRequest.current) setLoading(false);
         }
     };
 
@@ -37,11 +45,11 @@ const AdminDashboard = () => {
     const handlePasswordReset = async (id, newPassword) => {
         try {
             await userAPI.resetPassword(id, { newPassword });
-            alert('Password reset successfully');
-            fetchSalesManagers();
+            successMessage('Password reset successfully');
+            return true;
         } catch (err) {
-            alert('Failed to reset password');
-            console.error(err);
+            errorMessage(err.response?.data?.message || 'Failed to reset password');
+            return false;
         }
     };
 
@@ -50,7 +58,7 @@ const AdminDashboard = () => {
             await userAPI.toggleStatus(id);
             fetchSalesManagers();
         } catch (err) {
-            alert('Failed to update status');
+            errorMessage('Failed to update status');
             console.error(err);
         }
     };
@@ -70,23 +78,16 @@ const AdminDashboard = () => {
             fetchSalesManagers();
         } catch (err) {
             const msg = err.response?.data?.message || 'Failed to update profile';
-            alert(msg);
+            errorMessage(msg);
             console.error(err);
             throw err;
         }
     };
 
-    const handleDeleteManager = async (id) => {
-        if (!window.confirm('Are you sure you want to delete this Sales Manager? This action cannot be undone.')) {
-            return;
-        }
-        try {
-            await userAPI.deleteSalesManager(id);
-            fetchSalesManagers();
-        } catch (err) {
-            alert(err.response?.data?.message || 'Failed to delete sales manager');
-            console.error(err);
-        }
+    const handleDeleteManager = async () => {
+        await userAPI.deleteSalesManager(deleteId);
+        successMessage('Sales manager deleted');
+        fetchSalesManagers();
     };
 
     const handleUpdateMaxStaff = async (id, maxStaffAllowed) => {
@@ -94,22 +95,17 @@ const AdminDashboard = () => {
             await userAPI.updateMaxStaff(id, maxStaffAllowed);
             fetchSalesManagers();
         } catch (err) {
-            alert(err.response?.data?.message || 'Failed to update staff limit');
+            errorMessage(err.response?.data?.message || 'Failed to update staff limit');
             console.error(err);
             throw err;
         }
-    };
-
-    // Close modal on backdrop click
-    const handleBackdropClick = (e) => {
-        if (e.target === e.currentTarget) setShowModal(false);
     };
 
     return (
         <div>
             <Navbar />
 
-            <div className="container">
+            <main className="container">
                 {/* ── Page Header ── */}
                 <div className="admin-header">
                     <div className="admin-header__left">
@@ -124,7 +120,12 @@ const AdminDashboard = () => {
                     </button>
                 </div>
 
-                {error && <div className="alert alert-error">{error}</div>}
+                {error && (
+                    <div className="alert alert-error admin-load-error">
+                        <p role="alert">{error}</p>
+                        <button type="button" className="btn btn-outline" onClick={fetchSalesManagers}>Retry</button>
+                    </div>
+                )}
 
                 {/* ── Table Card ── */}
                 <div className="card">
@@ -133,42 +134,40 @@ const AdminDashboard = () => {
                         <span className="admin-count-badge">{salesManagers.length} total</span>
                     </div>
                     {loading ? (
-                        <div className="text-center" style={{ padding: '2rem' }}>
-                            <div className="spinner"></div>
+                        <div className="table-status" role="status">
+                            <span className="spinner spinner-sm" aria-hidden="true" />
+                            Loading sales managers…
                         </div>
-                    ) : (
+                    ) : !error || salesManagers.length > 0 ? (
                         <SalesManagerTable
                             salesManagers={salesManagers}
                             onPasswordReset={handlePasswordReset}
                             onToggleStatus={handleToggleStatus}
                             onUpdateNotes={handleUpdateNotes}
                             onUpdateProfile={handleUpdateProfile}
-                            onDelete={handleDeleteManager}
+                            onDelete={setDeleteId}
                             onUpdateMaxStaff={handleUpdateMaxStaff}
                         />
-                    )}
+                    ) : null}
                 </div>
-            </div>
+            </main>
+
+            {deleteId && (
+                <ConfirmAction
+                    title="Delete sales manager"
+                    message="Permanently delete this sales manager and their staff accounts?"
+                    action="Delete sales manager"
+                    destructive
+                    onClose={() => setDeleteId(null)}
+                    onConfirm={handleDeleteManager}
+                />
+            )}
 
             {/* ── Create Modal ── */}
             {showModal && (
-                <div className="modal-backdrop" onClick={handleBackdropClick}>
-                    <div className="modal-box">
-                        <div className="modal-header">
-                            <h3 className="modal-title">Create Sales Manager</h3>
-                            <button
-                                className="modal-close"
-                                onClick={() => setShowModal(false)}
-                                aria-label="Close"
-                            >
-                                ✕
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            <SalesManagerForm onSuccess={handleManagerCreated} />
-                        </div>
-                    </div>
-                </div>
+                <Modal onClose={() => setShowModal(false)} title="Create Sales Manager" busy={creatingManager}>
+                    <SalesManagerForm onSuccess={handleManagerCreated} loading={creatingManager} setLoading={setCreatingManager} />
+                </Modal>
             )}
         </div>
     );

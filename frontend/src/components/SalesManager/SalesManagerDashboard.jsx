@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import Modal from '../Common/Modal';
+import { useRef, useState } from 'react';
 import Navbar from '../Common/Navbar';
 import { useAuth } from '../../context/AuthContext';
 import ChangePassword from '../Auth/ChangePassword';
@@ -17,22 +18,36 @@ const INSURANCE_LABELS = {
     health: 'Health',
     motor: 'Motor',
     life: 'Life',
-    staff: 'My Staff',
-    tasks: 'Tasks',
 };
 
 const SalesManagerDashboard = () => {
     const { user } = useAuth();
+    const main = useRef(null);
     const [activeTab, setActiveTab] = useState('dashboard');
     const [showChangePassword, setShowChangePassword] = useState(false);
     const [showFormModal, setShowFormModal] = useState(false);
+    const [savingPolicy, setSavingPolicy] = useState(false);
     const [editingPolicy, setEditingPolicy] = useState(null);
     const [formMode, setFormMode] = useState('create');
     const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-    const isInsuranceTab = activeTab !== 'dashboard' && activeTab !== 'tasks';
+    const isInsuranceTab = ['health', 'motor', 'life'].includes(activeTab);
     const isTasksTab = activeTab === 'tasks';
-    const insuranceLabel = INSURANCE_LABELS[activeTab] || '';
+    const insuranceLabel = INSURANCE_LABELS[activeTab];
+    const policyDialogTitle = {
+        create: `Create New ${insuranceLabel} Policy`,
+        edit: `Edit ${insuranceLabel} Policy`,
+        renew: `Renew ${insuranceLabel} Policy`,
+    }[formMode];
+
+    const navigateTo = (tab) => {
+        if (tab === activeTab) return;
+        setActiveTab(tab);
+        requestAnimationFrame(() => {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            main.current?.focus({ preventScroll: true });
+        });
+    };
 
     const bumpDashboardRefresh = () => setRefreshTrigger((prev) => prev + 1);
 
@@ -71,10 +86,10 @@ const SalesManagerDashboard = () => {
             <Navbar
                 onChangePassword={() => setShowChangePassword(true)}
                 activeTab={activeTab}
-                onActiveTabChange={setActiveTab}
+                onActiveTabChange={navigateTo}
             />
 
-            <div className="container">
+            <main className="container dashboard-main" ref={main} tabIndex={-1}>
                 {user?.planWarning && (
                     <div className="sm-plan-warning-banner">
                         Your plan ends in {user.planWarning.daysLeft} day{user.planWarning.daysLeft === 1 ? '' : 's'}. Contact your administrator.
@@ -83,9 +98,15 @@ const SalesManagerDashboard = () => {
                 {activeTab === 'dashboard' ? (
                     <div className="sm-dashboard-page">
                         <SalesManagerOverview
-                            onNavigate={setActiveTab}
+                            onNavigate={navigateTo}
                             refreshTrigger={refreshTrigger}
                         />
+                    </div>
+                ) : activeTab === 'staff' ? (
+                    <div className="dashboard-table-full">
+                        <div className="card">
+                            <StaffManagement />
+                        </div>
                     </div>
                 ) : isTasksTab ? (
                     <div className="dashboard-table-full">
@@ -95,84 +116,75 @@ const SalesManagerDashboard = () => {
                     </div>
                 ) : (
                     <>
-                    <div className="dashboard-header">
-                        <h1>{insuranceLabel} Insurance</h1>
-                    </div>
-                    <div className="dashboard-table-full">
-                        <div className="card">
-                            <div className="card-header card-header-with-actions">
-                                <h3 className="card-title">
-                                    {insuranceLabel} Insurance Policies
-                                </h3>
-                                <button
-                                    className="btn btn-primary btn-sm"
-                                    onClick={handleCreatePolicy}
-                                >
-                                    + Add New Policy
-                                </button>
-                            </div>
-
-                            {activeTab === 'health' ? (
-                                <HealthInsuranceTable
-                                    refreshTrigger={refreshTrigger}
-                                    onRenew={handleRenew}
-                                    onEdit={handleEdit}
-                                />
-                            ) : activeTab === 'motor' ? (
-                                <MotorInsuranceTable
-                                    refreshTrigger={refreshTrigger}
-                                    onRenew={handleRenew}
-                                    onEdit={handleEdit}
-                                />
-                            ) : activeTab === 'life' ? (
-                                <LifeInsuranceTable
-                                    refreshTrigger={refreshTrigger}
-                                    onEdit={handleEdit}
-                                />
-                            ) : activeTab === 'staff' ? (
-                                <StaffManagement />
-                            ) : null}
+                        <div className="dashboard-header">
+                            <h1>{insuranceLabel} Insurance</h1>
                         </div>
-                    </div>
+                        <div className="dashboard-table-full">
+                            <div className="card">
+                                <div className="card-header card-header-with-actions">
+                                    <h3 className="card-title">
+                                        {insuranceLabel} Insurance Policies
+                                    </h3>
+                                    <button
+                                        className="btn btn-primary btn-sm"
+                                        onClick={handleCreatePolicy}
+                                    >
+                                        + Add New Policy
+                                    </button>
+                                </div>
+
+                                {activeTab === 'health' ? (
+                                    <HealthInsuranceTable
+                                        refreshTrigger={refreshTrigger}
+                                        onRenew={handleRenew}
+                                        onEdit={handleEdit}
+                                    />
+                                ) : activeTab === 'motor' ? (
+                                    <MotorInsuranceTable
+                                        refreshTrigger={refreshTrigger}
+                                        onRenew={handleRenew}
+                                        onEdit={handleEdit}
+                                    />
+                                ) : activeTab === 'life' ? (
+                                    <LifeInsuranceTable
+                                        refreshTrigger={refreshTrigger}
+                                        onEdit={handleEdit}
+                                    />
+                                ) : null}
+                            </div>
+                        </div>
                     </>
                 )}
-            </div>
+            </main>
 
             {showFormModal && isInsuranceTab && (
-                <div className="modal-overlay" onClick={handleCloseModal}>
-                    <div className="modal modal-lg" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3 className="modal-title">
-                                {formMode === 'edit'
-                                    ? `Edit ${insuranceLabel} Policy`
-                                    : formMode === 'renew'
-                                        ? `Renew ${insuranceLabel} Policy`
-                                        : `Create New ${insuranceLabel} Policy`}
-                            </h3>
-                            <button className="modal-close" onClick={handleCloseModal}>×</button>
-                        </div>
-
-                        {activeTab === 'health' ? (
-                            <HealthInsuranceForm
-                                onSuccess={handlePolicyCreated}
-                                editingPolicy={editingPolicy}
-                                formMode={formMode}
-                            />
-                        ) : activeTab === 'motor' ? (
-                            <MotorInsuranceForm
-                                onSuccess={handlePolicyCreated}
-                                editingPolicy={editingPolicy}
-                                formMode={formMode}
-                            />
-                        ) : activeTab === 'life' ? (
-                            <LifeInsuranceForm
-                                onSuccess={handlePolicyCreated}
-                                editingPolicy={editingPolicy}
-                                formMode={formMode}
-                            />
-                        ) : null}
-                    </div>
-                </div>
+                <Modal onClose={handleCloseModal} className="modal-lg" title={policyDialogTitle} busy={savingPolicy}>
+                    {activeTab === 'health' ? (
+                        <HealthInsuranceForm
+                            onSuccess={handlePolicyCreated}
+                            editingPolicy={editingPolicy}
+                            formMode={formMode}
+                            loading={savingPolicy}
+                            setLoading={setSavingPolicy}
+                        />
+                    ) : activeTab === 'motor' ? (
+                        <MotorInsuranceForm
+                            onSuccess={handlePolicyCreated}
+                            editingPolicy={editingPolicy}
+                            formMode={formMode}
+                            loading={savingPolicy}
+                            setLoading={setSavingPolicy}
+                        />
+                    ) : activeTab === 'life' ? (
+                        <LifeInsuranceForm
+                            onSuccess={handlePolicyCreated}
+                            editingPolicy={editingPolicy}
+                            formMode={formMode}
+                            loading={savingPolicy}
+                            setLoading={setSavingPolicy}
+                        />
+                    ) : null}
+                </Modal>
             )}
 
             <ChangePassword

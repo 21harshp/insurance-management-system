@@ -1,9 +1,10 @@
 .login-container {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2rem;
+    padding: clamp(0.75rem, 4vw, 2rem);
 }
 
 .login-card {
@@ -13,23 +14,20 @@
     backdrop-filter: blur(10px);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-xl);
-    padding: 3rem;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
     box-shadow: var(--shadow-lg), var(--shadow-glow);
     animation: slideUp var(--transition-slow);
 }
 
 .login-header {
     text-align: center;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
 }
 
 .login-header h1 {
     font-size: 2rem;
     margin-bottom: 0.5rem;
-    background: linear-gradient(135deg, var(--primary-light), var(--secondary));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+
 }
 
 .login-header p {
@@ -42,8 +40,8 @@
 }
 
 .login-footer {
-    margin-top: 2rem;
-    padding-top: 1.5rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
     border-top: 1px solid var(--border-color);
 }
 
@@ -51,12 +49,36 @@
     font-size: 0.8125rem;
 }
 
-@media (max-width: 480px) {
-    .login-card {
-        padding: 2rem 1.5rem;
-    }
+.login-brand {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-sm);
+}
 
-    .login-header h1 {
-        font-size: 1.5rem;
-    }
+.login-brand img {
+    display: block;
+    object-fit: contain;
+}
+
+.login-password {
+    position: relative;
+}
+
+.login-password .form-input {
+    padding-inline-end: 3.25rem;
+}
+
+.login-password-toggle {
+    position: absolute;
+    inset-inline-end: 0.25rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--text-secondary);
+    background: transparent;
+}
+
+.login-password-toggle:hover {
+    background: var(--bg-tertiary);
+    color: var(--primary-dark);
 }

@@ -1,237 +1,71 @@
-import { useState, useRef } from 'react';
+import { useRef, useState } from 'react';
 import { extractAPI } from '../../services/api';
-import { successMessage, errorMessage } from '../../utils/message';
+import './DocumentAutoFill.css';
 
 const DocumentAutoFill = ({ insuranceType, onFieldsExtracted }) => {
+    const inputRef = useRef(null);
     const [extracting, setExtracting] = useState(false);
-    const [progress, setProgress] = useState('');
-    const fileInputRef = useRef(null);
+    const [status, setStatus] = useState('');
+    const [error, setError] = useState('');
 
-    const handleDocumentUpload = async (e) => {
-        const file = e.target.files[0];
+    const handleDocumentUpload = async (event) => {
+        const input = event.currentTarget;
+        const file = input.files[0];
         if (!file) return;
 
         setExtracting(true);
-        setProgress('Reading document...');
+        setError('');
+        setStatus('Analyzing document…');
 
         try {
-            setProgress('AI is analyzing your document...');
-            const response = await extractAPI.extractFields(file, insuranceType);
-            const { fields, message } = response.data;
-
-            // Count how many fields were extracted
-            const filledCount = Object.values(fields).filter(
-                (v) => v !== '' && v !== 0 && v !== null && v !== undefined
-            ).length;
-            const totalCount = Object.keys(fields).length;
-
+            const { data: { fields } } = await extractAPI.extractFields(file, insuranceType);
+            const values = Object.values(fields);
+            const filled = values.filter((value) => value !== '' && value !== 0 && value != null).length;
             onFieldsExtracted(fields);
-            successMessage(
-                `✅ Extracted ${filledCount}/${totalCount} fields. Please review and correct if needed.`
-            );
+            setStatus(filled
+                ? `Filled ${filled} of ${values.length} fields. Review them before saving.`
+                : 'No fields were found. Try another file or enter the details manually.');
         } catch (err) {
-            console.error('Document extraction error:', err);
-            errorMessage(
-                err.response?.data?.message ||
-                    'Failed to extract data from document. Please try again or fill manually.'
-            );
+            setStatus('');
+            setError(err.response?.data?.message || 'The document could not be read. Try another file or enter the details manually.');
         } finally {
+            input.value = '';
             setExtracting(false);
-            setProgress('');
-            // Reset file input so the same file can be re-uploaded
-            if (fileInputRef.current) {
-                fileInputRef.current.value = '';
-            }
         }
     };
 
     return (
-        <div
-            style={{
-                marginBottom: '24px',
-                padding: '20px',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, rgba(99,102,241,0.06) 0%, rgba(236,72,153,0.06) 100%)',
-                border: '2px dashed rgba(99,102,241,0.3)',
-                transition: 'all 0.3s ease',
-                position: 'relative',
-                overflow: 'hidden',
-            }}
-        >
-            {/* Animated background shimmer while extracting */}
-            {extracting && (
-                <div
-                    style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: '-100%',
-                        width: '200%',
-                        height: '100%',
-                        background:
-                            'linear-gradient(90deg, transparent 0%, rgba(99,102,241,0.08) 50%, transparent 100%)',
-                        animation: 'shimmer 2s infinite linear',
-                        pointerEvents: 'none',
-                        zIndex: 0,
-                    }}
-                />
-            )}
-
-            <div style={{ position: 'relative', zIndex: 1 }}>
-                <div
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '12px',
-                        marginBottom: '10px',
-                    }}
-                >
-                    <div
-                        style={{
-                            width: '40px',
-                            height: '40px',
-                            borderRadius: '10px',
-                            background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '20px',
-                            flexShrink: 0,
-                        }}
-                    >
-                        🤖
-                    </div>
-                    <div>
-                        <h4
-                            style={{
-                                margin: 0,
-                                fontSize: '15px',
-                                fontWeight: '600',
-                                color: '#1e293b',
-                                lineHeight: 1.3,
-                            }}
-                        >
-                            Auto-Fill with AI
-                        </h4>
-                        <p
-                            style={{
-                                margin: 0,
-                                fontSize: '12.5px',
-                                color: '#64748b',
-                                lineHeight: 1.4,
-                            }}
-                        >
-                            Upload a policy document (PDF/Image) and AI will extract &amp; fill all fields
-                        </p>
-                    </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                    <label
-                        htmlFor={`doc-autofill-${insuranceType}`}
-                        style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            padding: '10px 20px',
-                            background: extracting
-                                ? '#94a3b8'
-                                : 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                            color: '#fff',
-                            borderRadius: '8px',
-                            cursor: extracting ? 'not-allowed' : 'pointer',
-                            fontWeight: '600',
-                            fontSize: '13.5px',
-                            transition: 'all 0.2s ease',
-                            boxShadow: extracting
-                                ? 'none'
-                                : '0 4px 12px rgba(99,102,241,0.35)',
-                        }}
-                    >
-                        {extracting ? (
-                            <>
-                                <span
-                                    style={{
-                                        display: 'inline-block',
-                                        width: '16px',
-                                        height: '16px',
-                                        border: '2.5px solid rgba(255,255,255,0.3)',
-                                        borderTopColor: '#fff',
-                                        borderRadius: '50%',
-                                        animation: 'spin 0.8s linear infinite',
-                                    }}
-                                />
-                                Analyzing...
-                            </>
-                        ) : (
-                            <>
-                                <svg
-                                    width="16"
-                                    height="16"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2.5"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                    <polyline points="17 8 12 3 7 8" />
-                                    <line x1="12" y1="3" x2="12" y2="15" />
-                                </svg>
-                                Upload &amp; Auto-Fill
-                            </>
-                        )}
-                    </label>
-
-                    <input
-                        ref={fileInputRef}
-                        id={`doc-autofill-${insuranceType}`}
-                        type="file"
-                        accept=".pdf,.jpg,.jpeg,.png,.webp"
-                        onChange={handleDocumentUpload}
-                        disabled={extracting}
-                        style={{ display: 'none' }}
-                    />
-
-                    {extracting && progress && (
-                        <span
-                            style={{
-                                fontSize: '13px',
-                                color: '#6366f1',
-                                fontWeight: '500',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                            }}
-                        >
-                            <span
-                                style={{
-                                    display: 'inline-block',
-                                    width: '6px',
-                                    height: '6px',
-                                    borderRadius: '50%',
-                                    background: '#6366f1',
-                                    animation: 'pulse 1.5s infinite',
-                                }}
-                            />
-                            {progress}
-                        </span>
-                    )}
+        <section className="document-autofill" aria-label="Document autofill">
+            <div className="document-autofill-description">
+                <span className="document-autofill-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M8 14h8m-8 3h5m5-14v6m-3-3h6" />
+                    </svg>
+                </span>
+                <div>
+                    <h3>Autofill from a document</h3>
+                    <p>Upload a PDF or image to extract policy details.</p>
                 </div>
             </div>
-
-            {/* Inline keyframe styles */}
-            <style>{`
-                @keyframes shimmer {
-                    0% { transform: translateX(-50%); }
-                    100% { transform: translateX(50%); }
-                }
-                @keyframes pulse {
-                    0%, 100% { opacity: 1; }
-                    50% { opacity: 0.3; }
-                }
-            `}</style>
-        </div>
+            <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => inputRef.current?.click()}
+                disabled={extracting}
+            >
+                {extracting ? 'Analyzing…' : 'Upload document'}
+            </button>
+            <input
+                ref={inputRef}
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png,.webp"
+                onChange={handleDocumentUpload}
+                disabled={extracting}
+                hidden
+            />
+            {status && <p className="document-autofill-feedback" role="status">{status}</p>}
+            {error && <p className="document-autofill-feedback form-error" role="alert">{error}</p>}
+        </section>
     );
 };
 

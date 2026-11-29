@@ -272,7 +272,7 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
                     <button
                         type="button"
                         className="sm-kpi sm-kpi--clickable sm-kpi--amber"
-                        onClick={() => document.getElementById('sm-birthdays-panel')?.scrollIntoView({ behavior: 'smooth' })}
+                        onClick={() => document.getElementById('sm-birthdays-panel')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}
                     >
                         <span className="sm-kpi-label">Birthdays</span>
                         <span className="sm-kpi-value">{loading ? '—' : birthdayCustomers.length}</span>
@@ -281,7 +281,7 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
                     <button
                         type="button"
                         className={`sm-kpi sm-kpi--clickable sm-kpi--rose${criticalExpiring > 0 ? ' sm-kpi--alert' : ''}`}
-                        onClick={() => document.getElementById('sm-expiring-panel')?.scrollIntoView({ behavior: 'smooth' })}
+                        onClick={() => document.getElementById('sm-expiring-panel')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}
                     >
                         <span className="sm-kpi-label">Expiring</span>
                         <span className="sm-kpi-value">{loading ? '—' : expiringPolicies.length}</span>
@@ -386,7 +386,7 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
                                     <span className="sm-bento-card-title">{title}</span>
                                     <span className="sm-bento-card-count">
                                         {loading ? '—' : count}
-                                        <small>policies</small>
+                                        <small>{count === 1 ? 'policy' : 'policies'}</small>
                                     </span>
                                     <span className="sm-bento-card-tagline">{tagline}</span>
                                     <div className="sm-bento-progress" aria-hidden="true">
@@ -594,7 +594,7 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
                                                     className="btn btn-primary btn-sm w-full"
                                                     onClick={() => setShowExpiringModal(true)}
                                                 >
-                                                    View all {expiringPolicies.length} policies
+                                                    View all {expiringPolicies.length} {expiringPolicies.length === 1 ? 'policy' : 'policies'}
                                                 </button>
                                             </footer>
                                         )}

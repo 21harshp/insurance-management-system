@@ -69,6 +69,7 @@ const Navbar = ({
     const { user, logout } = useAuth();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
+    const accountButton = useRef(null);
 
     const showInsuranceNav = (user?.role === 'salesManager' || user?.role === 'staff') && onActiveTabChange;
     const showStaffMenu = user?.role === 'salesManager' && user?.maxStaffAllowed > 0;
@@ -79,8 +80,8 @@ const Navbar = ({
                 setIsDropdownOpen(false);
             }
         };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
+        document.addEventListener('pointerdown', handleClickOutside);
+        return () => document.removeEventListener('pointerdown', handleClickOutside);
     }, []);
 
     return (
@@ -104,11 +105,26 @@ const Navbar = ({
                     </nav>
                 )}
 
-                <div className="navbar-actions" ref={dropdownRef}>
+                <div
+                    className="navbar-actions"
+                    ref={dropdownRef}
+                    onBlur={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) setIsDropdownOpen(false);
+                    }}
+                    onKeyDown={(event) => {
+                        if (event.key === 'Escape' && isDropdownOpen) {
+                            setIsDropdownOpen(false);
+                            accountButton.current?.focus();
+                        }
+                    }}
+                >
                     <button
                         type="button"
                         className="navbar-user-btn"
                         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                        ref={accountButton}
+                        aria-label={`Account menu for ${getNavbarDisplayName(user)}`}
+                        aria-controls={isDropdownOpen ? 'account-actions' : undefined}
                         aria-expanded={isDropdownOpen}
                     >
                         <div className="navbar-user">
@@ -121,14 +137,14 @@ const Navbar = ({
                                 </span>
                                 <span className="navbar-user-role">{formatRole(user?.role)}</span>
                             </div>
-                            <svg className={`dropdown-arrow ${isDropdownOpen ? 'open' : ''}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg aria-hidden="true" className={`dropdown-arrow ${isDropdownOpen ? 'open' : ''}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <polyline points="6 9 12 15 18 9" />
                             </svg>
                         </div>
                     </button>
 
                     {isDropdownOpen && (
-                        <div className="navbar-dropdown">
+                        <div className="navbar-dropdown" id="account-actions">
                             <div className="navbar-dropdown-header">
                                 <span className="navbar-dropdown-name">
                                     {user?.role === 'salesManager' && user?.name?.trim()
@@ -146,6 +162,7 @@ const Navbar = ({
                                     type="button"
                                     className="navbar-dropdown-item"
                                     onClick={() => {
+                                        accountButton.current?.focus();
                                         onActiveTabChange('staff');
                                         setIsDropdownOpen(false);
                                     }}
@@ -160,6 +177,7 @@ const Navbar = ({
                                     type="button"
                                     className="navbar-dropdown-item"
                                     onClick={() => {
+                                        accountButton.current?.focus();
                                         onChangePassword();
                                         setIsDropdownOpen(false);
                                     }}

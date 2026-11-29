@@ -1,66 +1,33 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { lifeInsuranceAPI } from '../../services/api';
-import { uploadAPI } from '../../services/api';
-import { successMessage, errorMessage } from '../../utils/message';
+import { successMessage } from '../../utils/message';
 import DateInput from '../Common/DateInput';
 import DocumentAutoFill from '../Common/DocumentAutoFill';
 
-const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) => {
-    const [formData, setFormData] = useState({
-        policyHolderName: '',
-        policyHolderAddress: '',
-        policyNumber: '',
-        dateOfCommencement: '',
-        planTermPPT: '',
-        premiumAmount: '',
-        firstUnpaidPremium: '',
-        paymentMode: '',
-        sumAssured: '',
-        dateOfLastPremium: '',
-        maturityAmount: '',
-        mobileNumber: '',
-        dateOfBirth: '',
-        agentCode: '',
-        nomineeName: '',
-        nomineeRelation: '',
-        nomineeDOB: '',
-        document: '',
-        proposalForm: '',
-        policyCopyLink: '',
-    });
-    const [loading, setLoading] = useState(false);
-    const [uploading, setUploading] = useState(false);
-    const [uploadedFileName, setUploadedFileName] = useState('');
-
-    useEffect(() => {
-        if (editingPolicy) {
-            setFormData({
-                policyHolderName: editingPolicy.policyHolderName || '',
-                policyHolderAddress: editingPolicy.policyHolderAddress || '',
-                policyNumber: editingPolicy.policyNumber || '',
-                dateOfCommencement: editingPolicy.dateOfCommencement?.split('T')[0] || '',
-                planTermPPT: editingPolicy.planTermPPT || '',
-                premiumAmount: editingPolicy.premiumAmount || '',
-                firstUnpaidPremium: editingPolicy.firstUnpaidPremium?.split('T')[0] || '',
-                paymentMode: editingPolicy.paymentMode || '',
-                sumAssured: editingPolicy.sumAssured || '',
-                dateOfLastPremium: editingPolicy.dateOfLastPremium?.split('T')[0] || '',
-                maturityAmount: editingPolicy.maturityAmount || '',
-                mobileNumber: editingPolicy.mobileNumber || '',
-                dateOfBirth: editingPolicy.dateOfBirth?.split('T')[0] || '',
-                agentCode: editingPolicy.agentCode || '',
-                nomineeName: editingPolicy.nomineeName || '',
-                nomineeRelation: editingPolicy.nomineeRelation || '',
-                nomineeDOB: editingPolicy.nomineeDOB?.split('T')[0] || '',
-                document: editingPolicy.document || '',
-                proposalForm: editingPolicy.proposalForm || '',
-                policyCopyLink: editingPolicy.policyCopyLink || '',
-            });
-            if (editingPolicy.policyCopyLink) {
-                setUploadedFileName('Previously uploaded file');
-            }
-        }
-    }, [editingPolicy]);
+const LifeInsuranceForm = ({ onSuccess, editingPolicy, loading, setLoading, formMode = 'create' }) => {
+    const [error, setError] = useState('');
+    const [formData, setFormData] = useState(() => ({
+        policyHolderName: editingPolicy?.policyHolderName ?? '',
+        policyHolderAddress: editingPolicy?.policyHolderAddress ?? '',
+        policyNumber: editingPolicy?.policyNumber ?? '',
+        dateOfCommencement: editingPolicy?.dateOfCommencement?.split('T')[0] ?? '',
+        planTermPPT: editingPolicy?.planTermPPT ?? '',
+        premiumAmount: editingPolicy?.premiumAmount ?? '',
+        firstUnpaidPremium: editingPolicy?.firstUnpaidPremium?.split('T')[0] ?? '',
+        paymentMode: editingPolicy?.paymentMode ?? '',
+        sumAssured: editingPolicy?.sumAssured ?? '',
+        dateOfLastPremium: editingPolicy?.dateOfLastPremium?.split('T')[0] ?? '',
+        maturityAmount: editingPolicy?.maturityAmount ?? '',
+        mobileNumber: editingPolicy?.mobileNumber ?? '',
+        dateOfBirth: editingPolicy?.dateOfBirth?.split('T')[0] ?? '',
+        agentCode: editingPolicy?.agentCode ?? '',
+        nomineeName: editingPolicy?.nomineeName ?? '',
+        nomineeRelation: editingPolicy?.nomineeRelation ?? '',
+        nomineeDOB: editingPolicy?.nomineeDOB?.split('T')[0] ?? '',
+        document: editingPolicy?.document ?? '',
+        proposalForm: editingPolicy?.proposalForm ?? '',
+        policyCopyLink: editingPolicy?.policyCopyLink ?? '',
+    }));
 
     const handleAutoFill = (fields) => {
         setFormData((prev) => {
@@ -97,40 +64,16 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 cleaned = parts.join('/');
             }
 
-            setFormData({
-                ...formData,
-                [name]: cleaned,
-            });
+            setFormData((previous) => ({ ...previous, [name]: cleaned }));
         } else {
-            setFormData({
-                ...formData,
-                [name]: value,
-            });
-        }
-    };
-
-    const handleFileUpload = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        setUploading(true);
-        setUploadedFileName('');
-        try {
-            const response = await uploadAPI.uploadPolicyCopy(file);
-            setFormData((prev) => ({ ...prev, policyCopyLink: response.data.url }));
-            setUploadedFileName(file.name);
-            successMessage('Policy copy uploaded to Google Drive successfully!');
-        } catch (err) {
-            errorMessage(err.response?.data?.message || 'File upload failed. Please try again.');
-        } finally {
-            setUploading(false);
-            // Reset the file input
-            e.target.value = '';
+            setFormData((previous) => ({ ...previous, [name]: value }));
         }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (loading) return;
+        setError('');
         setLoading(true);
 
         try {
@@ -141,34 +84,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 await lifeInsuranceAPI.create(formData);
                 successMessage('Life insurance policy created successfully');
             }
-            setFormData({
-                policyHolderName: '',
-                policyHolderAddress: '',
-                policyNumber: '',
-                dateOfCommencement: '',
-                planTermPPT: '',
-                premiumAmount: '',
-                firstUnpaidPremium: '',
-                paymentMode: '',
-                sumAssured: '',
-                dateOfLastPremium: '',
-                maturityAmount: '',
-                mobileNumber: '',
-                dateOfBirth: '',
-                agentCode: '',
-                nomineeName: '',
-                nomineeRelation: '',
-                nomineeDOB: '',
-                document: '',
-                proposalForm: '',
-                policyCopyLink: '',
-            });
-            setUploadedFileName('');
-            setTimeout(() => {
-                onSuccess();
-            }, 2000);
+            onSuccess();
         } catch (err) {
-            errorMessage(err.response?.data?.message || 'Failed to create policy');
+            setError(err.response?.data?.message || 'The policy could not be saved. Try again.');
         } finally {
             setLoading(false);
         }
@@ -182,10 +100,11 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                     onFieldsExtracted={handleAutoFill}
                 />
             )}
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} className="policy-form">
                 <div className="form-group">
-                    <label className="form-label required">Policy Holder Name</label>
+                    <label className="form-label required" htmlFor="life-policyHolderName">Policy Holder Name</label>
                     <input
+                        id="life-policyHolderName"
                         type="text"
                         name="policyHolderName"
                         className="form-input"
@@ -196,9 +115,10 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                     />
                 </div>
 
-                <div className="form-group">
-                    <label className="form-label required">Policy Holder Address</label>
+                <div className="form-group policy-form-wide">
+                    <label className="form-label required" htmlFor="life-policyHolderAddress">Policy Holder Address</label>
                     <textarea
+                        id="life-policyHolderAddress"
                         name="policyHolderAddress"
                         className="form-input"
                         value={formData.policyHolderAddress}
@@ -210,8 +130,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Policy Number</label>
+                    <label className="form-label required" htmlFor="life-policyNumber">Policy Number</label>
                     <input
+                        id="life-policyNumber"
                         type="text"
                         name="policyNumber"
                         className="form-input"
@@ -223,8 +144,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Date of Commencement (DOC)</label>
+                    <label className="form-label required" htmlFor="life-dateOfCommencement">Date of Commencement (DOC)</label>
                     <DateInput
+                        id="life-dateOfCommencement"
                         name="dateOfCommencement"
                         className="form-input"
                         value={formData.dateOfCommencement}
@@ -234,8 +156,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Plan / Term / PPT</label>
+                    <label className="form-label required" htmlFor="life-planTermPPT">Plan / Term / PPT</label>
                     <input
+                        id="life-planTermPPT"
                         type="text"
                         name="planTermPPT"
                         className="form-input"
@@ -249,8 +172,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Premium Amount</label>
+                    <label className="form-label required" htmlFor="life-premiumAmount">Premium Amount</label>
                     <input
+                        id="life-premiumAmount"
                         type="number"
                         name="premiumAmount"
                         className="form-input"
@@ -264,8 +188,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">First Unpaid Premium (FUP)</label>
+                    <label className="form-label required" htmlFor="life-firstUnpaidPremium">First Unpaid Premium (FUP)</label>
                     <DateInput
+                        id="life-firstUnpaidPremium"
                         name="firstUnpaidPremium"
                         className="form-input"
                         value={formData.firstUnpaidPremium}
@@ -275,8 +200,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Payment Mode</label>
+                    <label className="form-label required" htmlFor="life-paymentMode">Payment Mode</label>
                     <select
+                        id="life-paymentMode"
                         name="paymentMode"
                         className="form-input"
                         value={formData.paymentMode}
@@ -292,8 +218,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Sum Assured</label>
+                    <label className="form-label required" htmlFor="life-sumAssured">Sum Assured</label>
                     <input
+                        id="life-sumAssured"
                         type="number"
                         name="sumAssured"
                         className="form-input"
@@ -307,8 +234,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Date of Last Premium</label>
+                    <label className="form-label required" htmlFor="life-dateOfLastPremium">Date of Last Premium</label>
                     <DateInput
+                        id="life-dateOfLastPremium"
                         name="dateOfLastPremium"
                         className="form-input"
                         value={formData.dateOfLastPremium}
@@ -318,8 +246,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Maturity Amount</label>
+                    <label className="form-label required" htmlFor="life-maturityAmount">Maturity Amount</label>
                     <input
+                        id="life-maturityAmount"
                         type="number"
                         name="maturityAmount"
                         className="form-input"
@@ -333,8 +262,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Mobile Number</label>
+                    <label className="form-label required" htmlFor="life-mobileNumber">Mobile Number</label>
                     <input
+                        id="life-mobileNumber"
                         type="tel"
                         name="mobileNumber"
                         className="form-input"
@@ -348,8 +278,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Date of Birth (DOB)</label>
+                    <label className="form-label required" htmlFor="life-dateOfBirth">Date of Birth (DOB)</label>
                     <DateInput
+                        id="life-dateOfBirth"
                         name="dateOfBirth"
                         className="form-input"
                         value={formData.dateOfBirth}
@@ -359,8 +290,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Agent Code</label>
+                    <label className="form-label required" htmlFor="life-agentCode">Agent Code</label>
                     <input
+                        id="life-agentCode"
                         type="text"
                         name="agentCode"
                         className="form-input"
@@ -372,8 +304,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Nominee Name</label>
+                    <label className="form-label required" htmlFor="life-nomineeName">Nominee Name</label>
                     <input
+                        id="life-nomineeName"
                         type="text"
                         name="nomineeName"
                         className="form-input"
@@ -385,8 +318,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Nominee Relation</label>
+                    <label className="form-label required" htmlFor="life-nomineeRelation">Nominee Relation</label>
                     <input
+                        id="life-nomineeRelation"
                         type="text"
                         name="nomineeRelation"
                         className="form-input"
@@ -398,8 +332,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Nominee DOB</label>
+                    <label className="form-label required" htmlFor="life-nomineeDOB">Nominee DOB</label>
                     <DateInput
+                        id="life-nomineeDOB"
                         name="nomineeDOB"
                         className="form-input"
                         value={formData.nomineeDOB}
@@ -409,8 +344,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label">Document (Optional)</label>
+                    <label className="form-label" htmlFor="life-document">Document (Optional)</label>
                     <input
+                        id="life-document"
                         type="text"
                         name="document"
                         className="form-input"
@@ -421,8 +357,9 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label">Proposal Form (Optional)</label>
+                    <label className="form-label" htmlFor="life-proposalForm">Proposal Form (Optional)</label>
                     <input
+                        id="life-proposalForm"
                         type="text"
                         name="proposalForm"
                         className="form-input"
@@ -432,81 +369,35 @@ const LifeInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) =>
                     />
                 </div>
 
-                <div className="form-group">
-                    <label className="form-label">Policy Copy (Optional)</label>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {/* Temporarily commented out Google Drive upload button
-                        <label
-                            htmlFor="life-policy-copy-upload"
-                            style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                padding: '10px 16px',
-                                background: uploading ? '#6c757d' : 'linear-gradient(135deg, #4f46e5, #7c3aed)',
-                                color: '#fff',
-                                borderRadius: '8px',
-                                cursor: uploading ? 'not-allowed' : 'pointer',
-                                fontWeight: '600',
-                                fontSize: '14px',
-                                width: 'fit-content',
-                                transition: 'opacity 0.2s',
-                            }}
-                        >
-                            {uploading ? (
-                                <>
-                                    <span style={{ display: 'inline-block', width: '14px', height: '14px', border: '2px solid #fff', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-                                    Uploading to Drive...
-                                </>
-                            ) : (
-                                <>
-                                    📎 Upload Policy Copy
-                                </>
-                            )}
-                        </label>
+                <div className="form-group policy-form-wide">
+                    <label className="form-label" htmlFor="life-policyCopyLink">Policy Copy (Optional)</label>
+                    <div className="policy-copy-row">
                         <input
-                            id="life-policy-copy-upload"
-                            type="file"
-                            accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
-                            onChange={handleFileUpload}
-                            disabled={uploading}
-                            style={{ display: 'none' }}
+                            id="life-policyCopyLink"
+                            type="url"
+                            name="policyCopyLink"
+                            className="form-input"
+                            value={formData.policyCopyLink}
+                            onChange={handleChange}
+                            placeholder="Paste a policy document link"
                         />
-                        {uploadedFileName && (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#16a34a', fontWeight: '500' }}>
-                                <span>✅</span>
-                                <span>{uploadedFileName}</span>
-                            </div>
+                        {formData.policyCopyLink?.trim() && (
+                            <a
+                                href={formData.policyCopyLink.trim()}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn btn-outline btn-sm"
+                            >
+                                View
+                            </a>
                         )}
-                        */}
-                        <div style={{ display: 'flex', gap: '8px', alignItems: 'stretch' }}>
-                            <input
-                                type="url"
-                                name="policyCopyLink"
-                                className="form-input"
-                                value={formData.policyCopyLink}
-                                onChange={handleChange}
-                                placeholder="Paste a Google Drive / URL link manually"
-                                style={{ fontSize: '13px', flex: 1 }}
-                            />
-                            {formData.policyCopyLink?.trim() && (
-                                <a
-                                    href={formData.policyCopyLink.trim()}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="btn btn-outline btn-sm"
-                                    style={{ flexShrink: 0, alignSelf: 'stretch', display: 'inline-flex', alignItems: 'center' }}
-                                >
-                                    View
-                                </a>
-                            )}
-                        </div>
                     </div>
                 </div>
 
+                {error && <div className="alert alert-error policy-form-wide" role="alert">{error}</div>}
                 <button
                     type="submit"
-                    className="btn btn-primary w-full"
+                    className="btn btn-primary policy-form-wide"
                     disabled={loading}
                 >
                     {loading

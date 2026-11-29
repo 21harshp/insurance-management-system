@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import './InsuranceSelector.css';
 
 const HealthIcon = () => (
@@ -51,20 +52,17 @@ const InsuranceSelector = ({ selected, onChange, variant }) => {
     return (
         <div
             className={`insurance-selector${isNavbar ? ' insurance-selector--navbar' : ''}`}
-            role="tablist"
-            aria-label="Main navigation"
         >
-            {TABS.map(({ id, label, fullLabel, icon: Icon }) => (
+            {TABS.map(({ id, label, fullLabel, icon }) => (
                 <button
                     key={id}
                     type="button"
-                    role="tab"
-                    aria-selected={selected === id}
+                    aria-current={selected === id ? 'page' : undefined}
                     className={`selector-btn${selected === id ? ' active' : ''}`}
                     onClick={() => onChange(id)}
                 >
                     <span className="selector-icon-wrap">
-                        <Icon />
+                        {createElement(icon)}
                     </span>
                     <span className="selector-label selector-label--short">{label}</span>
                     <span className="selector-label selector-label--full">{fullLabel}</span>

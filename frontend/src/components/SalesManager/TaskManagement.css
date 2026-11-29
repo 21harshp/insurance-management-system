@@ -51,6 +51,11 @@
     transition: background var(--transition-fast), color var(--transition-fast);
 }
 
+.task-list-tab:hover {
+    background: var(--bg-hover);
+    color: var(--primary-dark);
+}
+
 .task-list-tab.active {
     background: var(--bg-secondary);
     color: var(--primary);
@@ -101,6 +106,8 @@
     color: var(--text-muted);
     margin-top: 0.25rem;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-width: 12ch;
 }
 
 .task-status-select {
@@ -153,9 +160,23 @@
     min-height: 4rem;
 }
 
-@media (max-width: 768px) {
-    .task-table th:nth-child(4),
-    .task-table td:nth-child(4) {
-        display: none;
+@media (max-width: 600px) {
+    .task-list-tabs,
+    .task-staff-filter {
+        width: 100%;
+        max-width: none;
+    }
+
+    .task-list-tab {
+        flex: 1;
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 640px) {
+    .task-status-select {
+        min-width: 0;
+        min-height: 44px;
+        font-size: 1rem;
     }
 }

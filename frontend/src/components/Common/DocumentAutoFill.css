@@ -1,0 +1,53 @@
+.document-autofill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    background: #f5f3ff;
+    border: 1px dashed #a5b4fc;
+    border-radius: var(--radius-lg);
+}
+
+.document-autofill-description {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.document-autofill-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 40px;
+    height: 40px;
+    color: var(--primary-dark);
+    background: #e0e7ff;
+    border-radius: var(--radius-md);
+}
+
+.document-autofill h3 {
+    font-size: 0.9375rem;
+    margin: 0;
+}
+
+.document-autofill p {
+    font-size: 0.8125rem;
+}
+
+.document-autofill-description p {
+    color: var(--text-secondary);
+}
+
+.document-autofill-feedback {
+    width: 100%;
+    margin: 0;
+}
+
+@media (max-width: 480px) {
+    .document-autofill > button {
+        width: 100%;
+    }
+}

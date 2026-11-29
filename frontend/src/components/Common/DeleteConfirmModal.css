@@ -1,21 +1,6 @@
-.delete-confirm-overlay {
-    padding: 1.25rem;
-    background: rgba(15, 23, 42, 0.55);
-    -webkit-backdrop-filter: blur(14px) saturate(120%);
-    backdrop-filter: blur(14px) saturate(120%);
-}
-
-/* Browsers without backdrop-filter need a darker scrim to keep contrast */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .delete-confirm-overlay {
-        background: rgba(15, 23, 42, 0.78);
-    }
-}
-
-.delete-confirm-modal {
-    width: min(100%, 470px);
+dialog.modal.delete-confirm-modal {
+    width: min(470px, calc(100% - 1rem));
     padding: 0;
-    overflow: hidden;
     background: #ffffff;
     border: 1px solid rgba(226, 232, 240, 0.9);
     border-radius: 20px;
@@ -320,7 +305,4 @@
         grid-template-columns: 1fr;
     }
 
-    .delete-confirm-submit {
-        grid-row: 1;
-    }
 }

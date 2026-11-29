@@ -60,7 +60,7 @@ export const isExpiringInMonth = (endDate, referenceDate = new Date()) => {
     );
 };
 
-export const formatDisplayDate = (date) => {
+export const formatDisplayDate = (date, timeZone) => {
     if (!date) return '—';
     const d = new Date(date);
     if (Number.isNaN(d.getTime())) return '—';
@@ -68,6 +68,7 @@ export const formatDisplayDate = (date) => {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
+        timeZone,
     });
 };
 

@@ -1,13 +1,12 @@
 .staff-management {
-    padding: 1.5rem;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    min-width: 0;
 }
 
 .staff-header {
     display: flex;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
     align-items: flex-start;
     margin-bottom: 2rem;
 }
@@ -24,6 +23,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    flex-wrap: wrap;
 }
 
 .staff-table-wrapper {
@@ -62,16 +62,6 @@
     width: 150px;
 }
 
-.btn-danger {
-    background-color: #fee2e2;
-    color: #dc2626;
-    border: 1px solid transparent;
-}
-
-.btn-danger:hover {
-    background-color: #fca5a5;
-}
-
 .empty-state {
     text-align: center;
     padding: 3rem 1rem;
@@ -79,4 +69,10 @@
     background-color: #f9fafb;
     border-radius: 8px;
     border: 1px dashed #d1d5db;
+}
+
+.staff-actions .staff-inline-input {
+    flex: 1 1 10rem;
+    min-height: 40px;
+    padding: 0.5rem 0.75rem;
 }

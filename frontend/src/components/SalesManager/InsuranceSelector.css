@@ -21,6 +21,7 @@
     justify-content: center;
     gap: 0.5rem;
     flex: 1;
+    min-height: 44px;
     padding: 0.5rem 1rem;
     background: transparent;
     border: none;
@@ -99,7 +100,7 @@
     display: none;
 }
 
-@media (max-width: 1100px) {
+@container (max-width: 830px) {
     .insurance-selector--navbar .selector-label--full {
         display: none;
     }
@@ -113,7 +114,7 @@
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 880px) {
     .insurance-selector--navbar {
         width: 100%;
     }
@@ -151,5 +152,25 @@
     .selector-icon-wrap {
         width: 24px;
         height: 24px;
+    }
+}
+
+
+@media (max-width: 560px) {
+    .insurance-selector--navbar {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .insurance-selector--navbar .selector-btn {
+        flex-direction: column;
+        gap: 0.125rem;
+        padding: 0.25rem 0.125rem;
+        font-size: 0.6875rem;
+    }
+
+    .insurance-selector--navbar .selector-icon-wrap {
+        width: 22px;
+        height: 22px;
     }
 }

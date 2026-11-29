@@ -1,122 +1,48 @@
-import { useState, useEffect } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
-const DateInput = ({ name, value, onChange, required, className, label }) => {
-    const [displayValue, setDisplayValue] = useState('');
-    const [internalValue, setInternalValue] = useState('');
+const displayDate = (value) => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
+};
 
-    // Convert YYYY-MM-DD to DD/MM/YYYY for display
-    useEffect(() => {
-        if (value && value.includes('-')) {
-            const [year, month, day] = value.split('-');
-            setDisplayValue(`${day}/${month}/${year}`);
-            setInternalValue(value);
-        } else if (value) {
-            setDisplayValue(value);
-            setInternalValue(value);
-        } else {
-            setDisplayValue('');
-            setInternalValue('');
-        }
-    }, [value]);
+const parseDate = (text) => {
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
+    if (!match || match[3] === '0000') return '';
+    const iso = `${match[3]}-${match[2]}-${match[1]}`;
+    const date = new Date(iso);
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : '';
+};
 
-    const handleInputChange = (e) => {
-        let inputValue = e.target.value.replace(/[^\d]/g, ''); // Remove non-digits
+const DateInput = ({ id, name, value = '', onChange, required, className }) => {
+    const [draft, setDraft] = useState(null);
+    const inputRef = useRef(null);
+    const text = draft?.value === value ? draft.text : displayDate(value || '');
 
-        // Auto-format as user types
-        if (inputValue.length >= 2) {
-            inputValue = inputValue.slice(0, 2) + '/' + inputValue.slice(2);
-        }
-        if (inputValue.length >= 5) {
-            inputValue = inputValue.slice(0, 5) + '/' + inputValue.slice(5, 9);
-        }
+    useLayoutEffect(() => {
+        const invalid = text && !parseDate(text);
+        inputRef.current.setCustomValidity(invalid ? 'Enter a valid date in DD/MM/YYYY format.' : '');
+    }, [text]);
 
-        setDisplayValue(inputValue);
-
-        // Get the input element to set custom validity
-        const inputElement = e.target;
-
-        // Convert DD/MM/YYYY to YYYY-MM-DD for backend
-        if (inputValue.length === 10) {
-            const [day, month, year] = inputValue.split('/');
-            if (day && month && year && year.length === 4) {
-                // strict validation for day/month ranges
-                const dayNum = parseInt(day, 10);
-                const monthNum = parseInt(month, 10);
-                const yearNum = parseInt(year, 10);
-
-                const isoDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
-                const dateObj = new Date(isoDate);
-
-                // Check if date is valid AND components match (handles 31/02/2022 -> invalid)
-                const isValidDate = !isNaN(dateObj.getTime()) &&
-                    dateObj.getDate() === dayNum &&
-                    dateObj.getMonth() + 1 === monthNum &&
-                    dateObj.getFullYear() === yearNum;
-
-                if (isValidDate) {
-                    setInternalValue(isoDate);
-                    inputElement.setCustomValidity(''); // Valid
-                    onChange({
-                        target: {
-                            name: name,
-                            value: isoDate
-                        }
-                    });
-                } else {
-                    // Invalid date (logic error, e.g. month 13 or day 32)
-                    inputElement.setCustomValidity('Invalid Date: Please enter a correct date.');
-                    setInternalValue(''); // Clear internal value so parent knows it's invalid
-                    onChange({
-                        target: {
-                            name: name,
-                            value: ''
-                        }
-                    });
-                }
-            } else {
-                inputElement.setCustomValidity('Invalid Date Format');
-            }
-        } else if (inputValue.length === 0) {
-            // Empty
-            setInternalValue('');
-            inputElement.setCustomValidity(''); // Let 'required' attribute handle empty check
-            onChange({
-                target: {
-                    name: name,
-                    value: ''
-                }
-            });
-        } else {
-            // Incomplete date
-            inputElement.setCustomValidity('Please enter full date (DD/MM/YYYY)');
-            // Keep parent value empty or cleared while typing
-            onChange({
-                target: {
-                    name: name,
-                    value: ''
-                }
-            });
-        }
-    };
-
-    const handleBlur = () => {
-        // On blur, if we have an internal value but display is incomplete, restore the display
-        if (internalValue && displayValue.length < 10) {
-            const [year, month, day] = internalValue.split('-');
-            setDisplayValue(`${day}/${month}/${year}`);
-        }
+    const handleInputChange = (event) => {
+        const digits = event.target.value.replace(/\D/g, '').slice(0, 8);
+        const nextText = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join('/');
+        const nextValue = parseDate(nextText);
+        setDraft({ value: nextValue, text: nextText });
+        onChange({ target: { name, value: nextValue } });
     };
 
     return (
         <input
+            ref={inputRef}
+            id={id}
             type="text"
+            inputMode="numeric"
             name={name}
             className={className}
-            value={displayValue}
+            value={text}
             onChange={handleInputChange}
-            onBlur={handleBlur}
             placeholder="DD/MM/YYYY"
-            maxLength="10"
+            maxLength={10}
             required={required}
         />
     );

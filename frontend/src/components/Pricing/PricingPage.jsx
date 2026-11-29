@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import './PricingPage.css';
 
 const PricingPage = () => {
     const [isAnnual, setIsAnnual] = useState(false);
     const [scrolled, setScrolled] = useState(false);
-    const navigate = useNavigate();
 
     // Navbar scroll effect
     useEffect(() => {
@@ -18,20 +17,19 @@ const PricingPage = () => {
         <div className="pricing-page">
             {/* Navigation */}
             <nav className={`pricing-nav ${scrolled ? 'scrolled' : ''}`}>
-                <div className="pricing-nav-logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
-                    <img src="/navbar.jpg" alt="Insurance Management System" />
-                </div>
+                <Link className="pricing-nav-logo" to="/">
+                    <img src="/navbar.jpg" alt="Insurance Management System home" />
+                </Link>
                 <div className="pricing-nav-actions">
-                    <button className="pricing-nav-btn" onClick={() => navigate('/')}>← Back to Home</button>
-                    <button className="pricing-nav-cta" onClick={() => navigate('/login')}>Sign In →</button>
+                    <Link className="pricing-nav-btn" to="/"><span aria-hidden="true">←</span> Home</Link>
+                    <Link className="pricing-nav-cta" to="/login">Sign In <span aria-hidden="true">→</span></Link>
                 </div>
             </nav>
 
             {/* Pricing Section */}
-            <section className="pricing-section-wrapper">
+            <main className="pricing-section-wrapper">
                 <div className="pricing-section-header">
-                    {/* <span className="pricing-section-badge">💰 Pricing</span> */}
-                    <h1 className="pricing-section-title" style={{ marginTop: '-50px' }}>Simple, Transparent Pricing</h1>
+                    <h1 className="pricing-section-title">Simple, Transparent Pricing</h1>
                     <p className="pricing-section-subtitle">
                         Choose the plan that fits your needs. Switch between monthly and annual billing to save more.
                     </p>
@@ -39,12 +37,16 @@ const PricingPage = () => {
 
                 <div className="pricing-toggle">
                     <span className={`pricing-toggle-label ${!isAnnual ? 'active' : ''}`}>Monthly</span>
-                    <div
+                    <button
+                        type="button"
+                        role="switch"
+                        aria-label="Annual billing"
+                        aria-checked={isAnnual}
                         className={`pricing-switch ${isAnnual ? 'annual' : ''}`}
                         onClick={() => setIsAnnual(!isAnnual)}
                     >
-                        <div className="pricing-switch-knob" />
-                    </div>
+                        <span className="pricing-switch-knob" />
+                    </button>
                     <span className={`pricing-toggle-label ${isAnnual ? 'active' : ''}`}>Annual</span>
                     <span className="pricing-save-badge">Save 18%</span>
                 </div>
@@ -66,17 +68,17 @@ const PricingPage = () => {
                             {isAnnual && <div className="pricing-original">₹999/mo</div>}
                         </div>
                         <ul className="pricing-features">
-                            <li><span className="pricing-check">✅</span> Unlimited policies</li>
-                            <li><span className="pricing-check">✅</span> Health, Motor & Life</li>
-                            <li><span className="pricing-check">✅</span> Advanced analytics</li>
-                            <li><span className="pricing-check">✅</span> Priority support</li>
-                            <li><span className="pricing-check">✅</span> Claim management</li>
-                            <li><span className="pricing-check">✅</span> Team collaboration</li>
+                            <li><span className="pricing-check" aria-hidden="true">✓</span> Unlimited policies</li>
+                            <li><span className="pricing-check" aria-hidden="true">✓</span> Health, Motor & Life</li>
+                            <li><span className="pricing-check" aria-hidden="true">✓</span> Advanced analytics</li>
+                            <li><span className="pricing-check" aria-hidden="true">✓</span> Priority support</li>
+                            <li><span className="pricing-check" aria-hidden="true">✓</span> Claim management</li>
+                            <li><span className="pricing-check" aria-hidden="true">✓</span> Team collaboration</li>
                         </ul>
-                        <button className="pricing-btn pricing-btn-primary" onClick={() => navigate('/login')}>Get Started</button>
+                        <Link className="pricing-btn pricing-btn-primary" to="/login">Get Started</Link>
                     </div>
                 </div>
-            </section>
+            </main>
         </div>
     );
 };

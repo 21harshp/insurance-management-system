@@ -1,51 +1,25 @@
-import { useState, useEffect } from 'react';
-import { healthInsuranceAPI, uploadAPI } from '../../services/api';
-import { successMessage, errorMessage } from '../../utils/message';
+import { useState } from 'react';
+import { healthInsuranceAPI } from '../../services/api';
+import { successMessage } from '../../utils/message';
 import DateInput from '../Common/DateInput';
 import DocumentAutoFill from '../Common/DocumentAutoFill';
 
-const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) => {
-    const [formData, setFormData] = useState({
-        policyStartDate: '',
-        policyEndDate: '',
-        mobileNumber: '',
-        policyHolderName: '',
-        policyHolderDOB: '',
-        nomineeName: '',
-        nomineeDOB: '',
-        companyName: '',
-        tpaName: '',
-        premiumAmount: '',
-        policyCopyLink: '',
-        agentName: '',
-    });
-    const [loading, setLoading] = useState(false);
+const HealthInsuranceForm = ({ onSuccess, editingPolicy, loading, setLoading, formMode = 'create' }) => {
+    const [formData, setFormData] = useState(() => ({
+        policyStartDate: editingPolicy?.policyStartDate?.split('T')[0] ?? '',
+        policyEndDate: editingPolicy?.policyEndDate?.split('T')[0] ?? '',
+        mobileNumber: editingPolicy?.mobileNumber ?? '',
+        policyHolderName: editingPolicy?.policyHolderName ?? '',
+        policyHolderDOB: editingPolicy?.policyHolderDOB?.split('T')[0] ?? '',
+        nomineeName: editingPolicy?.nomineeName ?? '',
+        nomineeDOB: editingPolicy?.nomineeDOB?.split('T')[0] ?? '',
+        companyName: editingPolicy?.companyName ?? '',
+        tpaName: editingPolicy?.tpaName ?? '',
+        premiumAmount: editingPolicy?.premiumAmount ?? '',
+        policyCopyLink: editingPolicy?.policyCopyLink ?? '',
+        agentName: editingPolicy?.agentName ?? '',
+    }));
     const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
-    const [uploading, setUploading] = useState(false);
-    const [uploadedFileName, setUploadedFileName] = useState('');
-
-    useEffect(() => {
-        if (editingPolicy) {
-            setFormData({
-                policyStartDate: editingPolicy.policyStartDate?.split('T')[0] || '',
-                policyEndDate: editingPolicy.policyEndDate?.split('T')[0] || '',
-                mobileNumber: editingPolicy.mobileNumber || '',
-                policyHolderName: editingPolicy.policyHolderName || '',
-                policyHolderDOB: editingPolicy.policyHolderDOB?.split('T')[0] || '',
-                nomineeName: editingPolicy.nomineeName || '',
-                nomineeDOB: editingPolicy.nomineeDOB?.split('T')[0] || '',
-                companyName: editingPolicy.companyName || '',
-                tpaName: editingPolicy.tpaName || '',
-                premiumAmount: editingPolicy.premiumAmount || '',
-                policyCopyLink: editingPolicy.policyCopyLink || '',
-                agentName: editingPolicy.agentName || '',
-            });
-            if (editingPolicy.policyCopyLink) {
-                setUploadedFileName('Previously uploaded file');
-            }
-        }
-    }, [editingPolicy]);
 
     const handleAutoFill = (fields) => {
         setFormData((prev) => {
@@ -60,35 +34,14 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
     };
 
     const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value,
-        });
-    };
-
-    const handleFileUpload = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        setUploading(true);
-        setUploadedFileName('');
-        try {
-            const response = await uploadAPI.uploadPolicyCopy(file);
-            setFormData((prev) => ({ ...prev, policyCopyLink: response.data.url }));
-            setUploadedFileName(file.name);
-            successMessage('Policy copy uploaded to Google Drive successfully!');
-        } catch (err) {
-            errorMessage(err.response?.data?.message || 'File upload failed. Please try again.');
-        } finally {
-            setUploading(false);
-            e.target.value = '';
-        }
+        const { name, value } = e.target;
+        setFormData((previous) => ({ ...previous, [name]: value }));
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (loading) return;
         setError('');
-        setSuccess('');
         setLoading(true);
 
         try {
@@ -99,27 +52,9 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                 await healthInsuranceAPI.create(formData);
                 successMessage('Health insurance policy created successfully');
             }
-            setFormData({
-                policyStartDate: '',
-                policyEndDate: '',
-                mobileNumber: '',
-                policyHolderName: '',
-                policyHolderDOB: '',
-                nomineeName: '',
-                nomineeDOB: '',
-                companyName: '',
-                tpaName: '',
-                premiumAmount: '',
-                policyCopyLink: '',
-                agentName: '',
-            });
-            setUploadedFileName('');
-            setTimeout(() => {
-                setSuccess('');
-                onSuccess();
-            }, 2000);
+            onSuccess();
         } catch (err) {
-            errorMessage(err.response?.data?.message || 'Failed to create policy');
+            setError(err.response?.data?.message || 'The policy could not be saved. Try again.');
         } finally {
             setLoading(false);
         }
@@ -133,10 +68,11 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                     onFieldsExtracted={handleAutoFill}
                 />
             )}
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} className="policy-form">
                 <div className="form-group">
-                    <label className="form-label required">Policy Start Date</label>
+                    <label className="form-label required" htmlFor="health-policyStartDate">Policy Start Date</label>
                     <DateInput
+                        id="health-policyStartDate"
                         name="policyStartDate"
                         className="form-input"
                         value={formData.policyStartDate}
@@ -146,8 +82,9 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Policy End Date</label>
+                    <label className="form-label required" htmlFor="health-policyEndDate">Policy End Date</label>
                     <DateInput
+                        id="health-policyEndDate"
                         name="policyEndDate"
                         className="form-input"
                         value={formData.policyEndDate}
@@ -157,8 +94,9 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Mobile Number</label>
+                    <label className="form-label required" htmlFor="health-mobileNumber">Mobile Number</label>
                     <input
+                        id="health-mobileNumber"
                         type="tel"
                         name="mobileNumber"
                         className="form-input"
@@ -170,8 +108,9 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Policy Holder Name</label>
+                    <label className="form-label required" htmlFor="health-policyHolderName">Policy Holder Name</label>
                     <input
+                        id="health-policyHolderName"
                         type="text"
                         name="policyHolderName"
                         className="form-input"
@@ -183,8 +122,9 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Policy Holder DOB</label>
+                    <label className="form-label required" htmlFor="health-policyHolderDOB">Policy Holder DOB</label>
                     <DateInput
+                        id="health-policyHolderDOB"
                         name="policyHolderDOB"
                         className="form-input"
                         value={formData.policyHolderDOB}
@@ -194,8 +134,9 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Nominee Name</label>
+                    <label className="form-label required" htmlFor="health-nomineeName">Nominee Name</label>
                     <input
+                        id="health-nomineeName"
                         type="text"
                         name="nomineeName"
                         className="form-input"
@@ -207,8 +148,9 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Nominee DOB</label>
+                    <label className="form-label required" htmlFor="health-nomineeDOB">Nominee DOB</label>
                     <DateInput
+                        id="health-nomineeDOB"
                         name="nomineeDOB"
                         className="form-input"
                         value={formData.nomineeDOB}
@@ -218,8 +160,9 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Company Name</label>
+                    <label className="form-label required" htmlFor="health-companyName">Company Name</label>
                     <input
+                        id="health-companyName"
                         type="text"
                         name="companyName"
                         className="form-input"
@@ -231,8 +174,9 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">TPA Name</label>
+                    <label className="form-label required" htmlFor="health-tpaName">TPA Name</label>
                     <input
+                        id="health-tpaName"
                         type="text"
                         name="tpaName"
                         className="form-input"
@@ -244,8 +188,9 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Premium Amount</label>
+                    <label className="form-label required" htmlFor="health-premiumAmount">Premium Amount</label>
                     <input
+                        id="health-premiumAmount"
                         type="number"
                         name="premiumAmount"
                         className="form-input"
@@ -258,81 +203,35 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                     />
                 </div>
 
-                <div className="form-group">
-                    <label className="form-label">Policy Copy</label>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {/* Temporarily commented out Google Drive upload button
-                        <label
-                            htmlFor="health-policy-copy-upload"
-                            style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                padding: '10px 16px',
-                                background: uploading ? '#6c757d' : 'linear-gradient(135deg, #4f46e5, #7c3aed)',
-                                color: '#fff',
-                                borderRadius: '8px',
-                                cursor: uploading ? 'not-allowed' : 'pointer',
-                                fontWeight: '600',
-                                fontSize: '14px',
-                                width: 'fit-content',
-                                transition: 'opacity 0.2s',
-                            }}
-                        >
-                            {uploading ? (
-                                <>
-                                    <span style={{ display: 'inline-block', width: '14px', height: '14px', border: '2px solid #fff', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-                                    Uploading to Drive...
-                                </>
-                            ) : (
-                                <>
-                                    📎 Upload Policy Copy
-                                </>
-                            )}
-                        </label>
+                <div className="form-group policy-form-wide">
+                    <label className="form-label" htmlFor="health-policyCopyLink">Policy Copy</label>
+                    <div className="policy-copy-row">
                         <input
-                            id="health-policy-copy-upload"
-                            type="file"
-                            accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
-                            onChange={handleFileUpload}
-                            disabled={uploading}
-                            style={{ display: 'none' }}
+                            id="health-policyCopyLink"
+                            type="url"
+                            name="policyCopyLink"
+                            className="form-input"
+                            value={formData.policyCopyLink}
+                            onChange={handleChange}
+                            placeholder="Paste a policy document link"
                         />
-                        {uploadedFileName && (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#16a34a', fontWeight: '500' }}>
-                                <span>✅</span>
-                                <span>{uploadedFileName}</span>
-                            </div>
+                        {formData.policyCopyLink?.trim() && (
+                            <a
+                                href={formData.policyCopyLink.trim()}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn btn-outline btn-sm"
+                            >
+                                View
+                            </a>
                         )}
-                        */}
-                        <div style={{ display: 'flex', gap: '8px', alignItems: 'stretch' }}>
-                            <input
-                                type="url"
-                                name="policyCopyLink"
-                                className="form-input"
-                                value={formData.policyCopyLink}
-                                onChange={handleChange}
-                                placeholder="Paste a Google Drive / URL link manually"
-                                style={{ fontSize: '13px', flex: 1 }}
-                            />
-                            {formData.policyCopyLink?.trim() && (
-                                <a
-                                    href={formData.policyCopyLink.trim()}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="btn btn-outline btn-sm"
-                                    style={{ flexShrink: 0, alignSelf: 'stretch', display: 'inline-flex', alignItems: 'center' }}
-                                >
-                                    View
-                                </a>
-                            )}
-                        </div>
                     </div>
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label">Agent Name (Optional)</label>
+                    <label className="form-label" htmlFor="health-agentName">Agent Name (Optional)</label>
                     <input
+                        id="health-agentName"
                         type="text"
                         name="agentName"
                         className="form-input"
@@ -342,9 +241,10 @@ const HealthInsuranceForm = ({ onSuccess, editingPolicy, formMode = 'create' }) 
                     />
                 </div>
 
+                {error && <div className="alert alert-error policy-form-wide" role="alert">{error}</div>}
                 <button
                     type="submit"
-                    className="btn btn-primary w-full"
+                    className="btn btn-primary policy-form-wide"
                     disabled={loading}
                 >
                     {loading

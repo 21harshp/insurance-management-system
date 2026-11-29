@@ -1,3 +1,6 @@
+import TableRegion from '../Common/TableRegion';
+import Modal from '../Common/Modal';
+import ConfirmAction from '../Common/ConfirmAction';
 import { useState, useEffect, useCallback } from 'react';
 import { taskAPI, staffAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -22,6 +25,8 @@ const TaskManagement = ({ onTasksChange }) => {
     const [loading, setLoading] = useState(true);
     const [staffFilter, setStaffFilter] = useState('');
     const [showCreateModal, setShowCreateModal] = useState(false);
+    const [confirmation, setConfirmation] = useState(null);
+    const [loadError, setLoadError] = useState(false);
 
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
@@ -42,6 +47,7 @@ const TaskManagement = ({ onTasksChange }) => {
     const fetchTasks = useCallback(async () => {
         try {
             setLoading(true);
+            setLoadError(false);
             const params = {
                 archived: listTab === 'history' ? 'true' : 'false',
             };
@@ -51,7 +57,7 @@ const TaskManagement = ({ onTasksChange }) => {
             const res = await taskAPI.getAll(params);
             setTasks(res.data || []);
         } catch {
-            errorMessage('Failed to load tasks');
+            setLoadError(true);
             setTasks([]);
         } finally {
             setLoading(false);
@@ -120,30 +126,16 @@ const TaskManagement = ({ onTasksChange }) => {
         }
     };
 
-    const handleArchive = async (taskId) => {
-        if (!window.confirm('Mark this task as fully complete and move it to history?')) {
-            return;
-        }
-        try {
-            await taskAPI.archive(taskId);
+    const handleTaskAction = async () => {
+        if (confirmation.archive) {
+            await taskAPI.archive(confirmation.id);
             successMessage('Task moved to history');
-            fetchTasks();
-            onTasksChange?.();
-        } catch (err) {
-            errorMessage(err.response?.data?.message || 'Failed to archive task');
-        }
-    };
-
-    const handleDelete = async (taskId) => {
-        if (!window.confirm('Delete this task?')) return;
-        try {
-            await taskAPI.delete(taskId);
+        } else {
+            await taskAPI.delete(confirmation.id);
             successMessage('Task deleted');
-            fetchTasks();
-            onTasksChange?.();
-        } catch (err) {
-            errorMessage(err.response?.data?.message || 'Failed to delete task');
         }
+        fetchTasks();
+        onTasksChange?.();
     };
 
     const formatDate = (date) => {
@@ -155,7 +147,7 @@ const TaskManagement = ({ onTasksChange }) => {
         <div className="task-management">
             <div className="task-header">
                 <div>
-                    <h3 className="task-title">Task Management</h3>
+                    <h1 className="task-title">Task Management</h1>
                     <p className="text-muted task-subtitle">
                         {isSalesManager
                             ? 'Create tasks for your team. Confirm staff-completed tasks to move them to history.'
@@ -177,11 +169,10 @@ const TaskManagement = ({ onTasksChange }) => {
             </div>
 
             <div className="task-toolbar">
-                <div className="task-list-tabs" role="tablist" aria-label="Task lists">
+                <div className="task-list-tabs" role="group" aria-label="Task lists">
                     <button
                         type="button"
-                        role="tab"
-                        aria-selected={listTab === 'todo'}
+                        aria-pressed={listTab === 'todo'}
                         className={`task-list-tab${listTab === 'todo' ? ' active' : ''}`}
                         onClick={() => setListTab('todo')}
                     >
@@ -189,8 +180,7 @@ const TaskManagement = ({ onTasksChange }) => {
                     </button>
                     <button
                         type="button"
-                        role="tab"
-                        aria-selected={listTab === 'history'}
+                        aria-pressed={listTab === 'history'}
                         className={`task-list-tab${listTab === 'history' ? ' active' : ''}`}
                         onClick={() => setListTab('history')}
                     >
@@ -200,10 +190,10 @@ const TaskManagement = ({ onTasksChange }) => {
 
                 {isSalesManager && listTab === 'todo' && staffList.length > 0 && (
                     <select
+                        aria-label="Filter by staff member"
                         className="form-input task-staff-filter"
                         value={staffFilter}
                         onChange={(e) => setStaffFilter(e.target.value)}
-                        aria-label="Filter by staff"
                     >
                         <option value="">All staff</option>
                         {staffList.map((s) => (
@@ -216,45 +206,52 @@ const TaskManagement = ({ onTasksChange }) => {
             </div>
 
             {loading ? (
-                <div className="text-center" style={{ padding: '2rem' }}>
-                    <div className="spinner" />
+                <div className="table-status" role="status">
+                    <span className="spinner spinner-sm" aria-hidden="true" />
+                    Loading tasks…
+                </div>
+            ) : loadError ? (
+                <div className="table-status">
+                    <p role="alert">Tasks could not be loaded.</p>
+                    <button type="button" className="btn btn-outline" onClick={fetchTasks}>Retry</button>
                 </div>
             ) : tasks.length === 0 ? (
                 <div className="empty-state">
                     {listTab === 'history' ? 'No completed tasks in history yet.' : 'No tasks yet. Create one to get started.'}
                 </div>
             ) : (
-                <div className="task-table-wrapper">
-                    <table className="task-table">
-                        <thead>
-                            <tr>
-                                <th>Title</th>
-                                {isSalesManager && <th>Assigned To</th>}
-                                <th>Status</th>
-                                <th>Created By</th>
-                                <th>Updated</th>
-                                <th>Actions</th>
+                <TableRegion className="task-table-wrapper" label="Tasks">
+                    <table className="task-table compact-record-table" role="table">
+                        <thead role="rowgroup">
+                            <tr role="row">
+                                <th scope="col" role="columnheader">Title</th>
+                                {isSalesManager && <th scope="col" role="columnheader">Assigned To</th>}
+                                <th scope="col" role="columnheader">Status</th>
+                                <th scope="col" role="columnheader">Created By</th>
+                                <th scope="col" role="columnheader">Updated</th>
+                                <th scope="col" role="columnheader">Actions</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody role="rowgroup">
                             {tasks.map((task) => (
-                                <tr key={task._id} className={task.awaitingSmConfirmation ? 'task-row-awaiting' : ''}>
-                                    <td>
+                                <tr role="row" key={task._id} className={task.awaitingSmConfirmation ? 'task-row-awaiting' : ''}>
+                                    <td role="cell" className="record-primary">
                                         <div className="task-cell-title">{task.title}</div>
                                         {task.description && (
                                             <div className="task-cell-desc">{task.description}</div>
                                         )}
                                     </td>
                                     {isSalesManager && (
-                                        <td>
+                                        <td role="cell"><span className="record-label" aria-hidden="true">Assigned to</span>
                                             <span className="badge">
                                                 {task.assignedTo?.name || task.assignedTo?.userId || '—'}
                                             </span>
                                         </td>
                                     )}
-                                    <td>
+                                    <td role="cell"><span className="record-label" aria-hidden="true">Status</span>
                                         {!isSalesManager && listTab === 'todo' ? (
                                             <select
+                                                aria-label={`Status for ${task.title}`}
                                                 className="form-input task-status-select"
                                                 value={task.status}
                                                 onChange={(e) => handleStatusChange(task._id, e.target.value)}
@@ -274,17 +271,17 @@ const TaskManagement = ({ onTasksChange }) => {
                                             </span>
                                         )}
                                     </td>
-                                    <td>
+                                    <td role="cell"><span className="record-label" aria-hidden="true">Created by</span>
                                         {task.createdBy?.name || task.createdBy?.userId || '—'}
                                     </td>
-                                    <td>{formatDate(task.updatedAt)}</td>
-                                    <td>
+                                    <td role="cell"><span className="record-label" aria-hidden="true">Updated</span>{formatDate(task.updatedAt)}</td>
+                                    <td role="cell" className="record-actions">
                                         <div className="task-actions">
                                             {isSalesManager && listTab === 'todo' && task.awaitingSmConfirmation && (
                                                 <button
                                                     type="button"
                                                     className="btn btn-sm btn-accent"
-                                                    onClick={() => handleArchive(task._id)}
+                                                    onClick={() => setConfirmation({ id: task._id, archive: true })}
                                                 >
                                                     Confirm Done
                                                 </button>
@@ -293,7 +290,7 @@ const TaskManagement = ({ onTasksChange }) => {
                                                 <button
                                                     type="button"
                                                     className="btn btn-sm btn-danger"
-                                                    onClick={() => handleDelete(task._id)}
+                                                    onClick={() => setConfirmation({ id: task._id, archive: false })}
                                                 >
                                                     Delete
                                                 </button>
@@ -309,73 +306,81 @@ const TaskManagement = ({ onTasksChange }) => {
                             ))}
                         </tbody>
                     </table>
-                </div>
+                </TableRegion>
+            )}
+
+            {confirmation && (
+                <ConfirmAction
+                    title={confirmation.archive ? 'Complete task' : 'Delete task'}
+                    message={confirmation.archive ? 'Mark this task complete and move it to history.' : 'Permanently delete this task?'}
+                    action={confirmation.archive ? 'Complete task' : 'Delete task'}
+                    destructive={!confirmation.archive}
+                    onClose={() => setConfirmation(null)}
+                    onConfirm={handleTaskAction}
+                />
             )}
 
             {showCreateModal && (
-                <div className="modal-overlay" onClick={() => setShowCreateModal(false)}>
-                    <div className="modal" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3 className="modal-title">Create New Task</h3>
-                            <button type="button" className="modal-close" onClick={() => setShowCreateModal(false)}>×</button>
-                        </div>
-                        <div className="modal-body">
-                            {formError && <div className="alert alert-error">{formError}</div>}
-                            <form onSubmit={handleCreateTask}>
+                <Modal onClose={() => setShowCreateModal(false)} title="Create New Task" busy={isSubmitting}>
+                    <div className="modal-body">
+                        {formError && <div className="alert alert-error" role="alert">{formError}</div>}
+                        <form onSubmit={handleCreateTask}>
+                            <div className="form-group">
+                                <label className="form-label required" htmlFor="task-title">Title</label>
+                                <input
+                                    id="task-title"
+                                    type="text"
+                                    className="form-input"
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
+                                    placeholder="Task title"
+                                    required
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label className="form-label" htmlFor="task-description">Description</label>
+                                <textarea
+                                    id="task-description"
+                                    className="form-input task-textarea"
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
+                                    placeholder="Optional details"
+                                    rows={3}
+                                />
+                            </div>
+                            {isSalesManager && (
                                 <div className="form-group">
-                                    <label className="form-label required">Title</label>
-                                    <input
-                                        type="text"
-                                        className="form-input"
-                                        value={title}
-                                        onChange={(e) => setTitle(e.target.value)}
-                                        placeholder="Task title"
-                                        required
-                                    />
+                                    <label className="form-label required" htmlFor="task-assignee">Assign to</label>
+                                    {staffList.length === 0 ? (
+                                        <p className="text-muted">No staff members. Create staff accounts first.</p>
+                                    ) : (
+                                        <select
+                                            className="form-input"
+                                            id="task-assignee"
+                                            value={assignedTo}
+                                            onChange={(e) => setAssignedTo(e.target.value)}
+                                            required
+                                        >
+                                            <option value="">Select staff member</option>
+                                            {staffList.map((s) => (
+                                                <option key={s._id} value={s._id}>
+                                                    {s.name ? `${s.name} (${s.userId})` : s.userId}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    )}
                                 </div>
-                                <div className="form-group">
-                                    <label className="form-label">Description</label>
-                                    <textarea
-                                        className="form-input task-textarea"
-                                        value={description}
-                                        onChange={(e) => setDescription(e.target.value)}
-                                        placeholder="Optional details"
-                                        rows={3}
-                                    />
-                                </div>
-                                {isSalesManager && (
-                                    <div className="form-group">
-                                        <label className="form-label required">Assign to</label>
-                                        {staffList.length === 0 ? (
-                                            <p className="text-muted">No staff members. Create staff accounts first.</p>
-                                        ) : (
-                                            <select
-                                                className="form-input"
-                                                value={assignedTo}
-                                                onChange={(e) => setAssignedTo(e.target.value)}
-                                                required
-                                            >
-                                                <option value="">Select staff member</option>
-                                                {staffList.map((s) => (
-                                                    <option key={s._id} value={s._id}>
-                                                        {s.name ? `${s.name} (${s.userId})` : s.userId}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        )}
-                                    </div>
-                                )}
-                                <button
-                                    type="submit"
-                                    className="btn btn-primary w-full"
-                                    disabled={isSubmitting || (isSalesManager && staffList.length === 0)}
-                                >
-                                    {isSubmitting ? 'Creating...' : 'Create Task'}
-                                </button>
-                            </form>
-                        </div>
+                            )}
+                            <button
+                                type="submit"
+                                className="btn btn-primary w-full"
+                                disabled={isSubmitting || (isSalesManager && staffList.length === 0)}
+                            >
+                                {isSubmitting ? 'Creating...' : 'Create Task'}
+                            </button>
+                        </form>
                     </div>
-                </div>
+                </Modal>
             )}
         </div>
     );

@@ -1,0 +1,58 @@
+.table-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.table-filters > label,
+.table-filters > div:not(.policy-filter-actions) {
+    flex: 1 1 10rem;
+    min-width: 0;
+}
+
+.policy-month-filter,
+.policy-filter-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.policy-month-filter > input {
+    flex: 1;
+}
+
+.policy-filter-actions {
+    flex-wrap: wrap;
+}
+
+.policy-filter-actions .btn {
+    min-height: 44px;
+}
+
+.policy-filter-actions img {
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+@media (max-width: 520px) {
+    .table-filters > label:first-child,
+    .policy-filter-actions {
+        flex-basis: 100%;
+    }
+
+    .table-filters > label,
+    .table-filters > div:not(.policy-filter-actions) {
+        flex-basis: 8rem;
+    }
+
+    .policy-filter-actions > .btn {
+        flex: 1;
+        padding-inline: 0.625rem;
+    }
+}
+
+.policy-export-error {
+    flex-basis: 100%;
+    margin: 0;
+}

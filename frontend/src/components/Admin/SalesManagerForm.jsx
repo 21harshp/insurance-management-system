@@ -1,20 +1,18 @@
 import { useState } from 'react';
 import { userAPI } from '../../services/api';
+import { successMessage } from '../../utils/message';
 
-const SalesManagerForm = ({ onSuccess }) => {
+const SalesManagerForm = ({ onSuccess, loading, setLoading }) => {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [packageStartDate, setPackageStartDate] = useState('');
     const [packageEndDate, setPackageEndDate] = useState('');
-    const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
-        setSuccess('');
 
         if (!name.trim()) {
             setError('Name is required');
@@ -38,7 +36,7 @@ const SalesManagerForm = ({ onSuccess }) => {
                 packageStartDate: packageStartDate || null,
                 packageEndDate: packageEndDate || null,
             });
-            setSuccess(`Sales Manager created! User ID: ${response.data.userId}`);
+            successMessage(`Sales Manager created! User ID: ${response.data.userId}`);
             setName('');
             setEmail('');
             setPassword('');
@@ -54,13 +52,13 @@ const SalesManagerForm = ({ onSuccess }) => {
 
     return (
         <div>
-            {error && <div className="alert alert-error">{error}</div>}
-            {success && <div className="alert alert-success">{success}</div>}
+            {error && <div className="alert alert-error" role="alert">{error}</div>}
 
             <form onSubmit={handleSubmit}>
                 <div className="form-group">
-                    <label className="form-label required">Name</label>
+                    <label className="form-label required" htmlFor="manager-name">Name</label>
                     <input
+                        id="manager-name"
                         type="text"
                         className="form-input"
                         value={name}
@@ -71,8 +69,9 @@ const SalesManagerForm = ({ onSuccess }) => {
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Email ID</label>
+                    <label className="form-label required" htmlFor="manager-email">Email ID</label>
                     <input
+                        id="manager-email"
                         type="email"
                         className="form-input"
                         value={email}
@@ -83,8 +82,9 @@ const SalesManagerForm = ({ onSuccess }) => {
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label required">Password</label>
+                    <label className="form-label required" htmlFor="manager-password">Password</label>
                     <input
+                        id="manager-password"
                         type="password"
                         className="form-input"
                         value={password}
@@ -96,8 +96,9 @@ const SalesManagerForm = ({ onSuccess }) => {
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label">Package Start Date</label>
+                    <label className="form-label" htmlFor="manager-packageStartDate">Package Start Date</label>
                     <input
+                        id="manager-packageStartDate"
                         type="date"
                         className="form-input"
                         value={packageStartDate}
@@ -106,8 +107,9 @@ const SalesManagerForm = ({ onSuccess }) => {
                 </div>
 
                 <div className="form-group">
-                    <label className="form-label">Package End Date</label>
+                    <label className="form-label" htmlFor="manager-packageEndDate">Package End Date</label>
                     <input
+                        id="manager-packageEndDate"
                         type="date"
                         className="form-input"
                         value={packageEndDate}
