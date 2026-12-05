@@ -2,9 +2,9 @@ dialog.modal.birthday-message-modal {
     width: min(880px, calc(100% - 1rem));
     padding: 0;
     overflow: auto;
-    color: #0f172a;
-    background: #fff;
-    border: 1px solid rgba(226, 232, 240, 0.9);
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
     border-radius: 20px;
     box-shadow: 0 28px 70px rgba(15, 23, 42, 0.28);
     animation: slideUp 200ms ease;
@@ -15,7 +15,7 @@ dialog.modal.birthday-message-modal {
     align-items: center;
     gap: 0.9rem;
     padding: 1.25rem 1.4rem;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--border-color);
 }
 
 .birthday-message-header-icon {
@@ -55,34 +55,36 @@ dialog.modal.birthday-message-modal {
 
 .birthday-message-header h3 {
     margin: 0;
-    font-size: 1.15rem;
-    letter-spacing: -0.02em;
+    font-family: var(--workspace-serif, Georgia, serif);
+    font-size: clamp(1.4rem, 3vw, 1.875rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
 }
 
 .birthday-message-header p {
     margin: 0.15rem 0 0;
-    color: #64748b;
+    color: var(--text-muted);
     font-size: 0.78rem;
 }
 
 .birthday-message-close {
     display: grid;
-    flex: 0 0 36px;
-    width: 36px;
-    height: 36px;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
     margin-left: auto;
     padding: 0;
     place-items: center;
-    color: #64748b;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    color: var(--text-muted);
+    background: var(--bg-hover);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
     cursor: pointer;
 }
 
 .birthday-message-close:hover {
-    color: #0f172a;
-    background: #f1f5f9;
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
 }
 
 .birthday-message-close svg {
@@ -108,13 +110,13 @@ dialog.modal.birthday-message-modal {
 
 .birthday-message-label-row label,
 .birthday-message-preview-label > span:first-child {
-    color: #334155;
+    color: var(--text-secondary);
     font-size: 0.8rem;
     font-weight: 700;
 }
 
 .birthday-message-label-row > span {
-    color: #94a3b8;
+    color: var(--text-muted);
     font-size: 0.68rem;
 }
 
@@ -123,21 +125,21 @@ dialog.modal.birthday-message-modal {
     min-height: 225px;
     resize: vertical;
     padding: 0.85rem 0.9rem;
-    color: #1e293b;
+    color: var(--text-primary);
     font: inherit;
     font-size: 0.83rem;
     line-height: 1.55;
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
+    background: var(--bg-hover);
+    border: 1px solid var(--border-color);
     border-radius: 11px;
     outline: none;
     transition: 160ms ease;
 }
 
 .birthday-message-editor textarea:focus {
-    background: #fff;
-    border-color: #10b981;
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.11);
+    background: var(--bg-secondary);
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 4px rgb(69 105 75 / 14%);
 }
 
 .birthday-message-variable-row {
@@ -147,26 +149,30 @@ dialog.modal.birthday-message-modal {
     gap: 1rem;
     margin-top: 0.65rem;
     padding: 0.7rem 0.75rem;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: var(--bg-hover);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
 }
 
 .birthday-message-variable-label {
     display: block;
-    color: #334155;
+    color: var(--text-secondary);
     font-size: 0.72rem;
     font-weight: 700;
 }
 
 .birthday-message-variable-row p {
     margin: 0.1rem 0 0;
-    color: #94a3b8;
+    color: var(--text-muted);
     font-size: 0.66rem;
 }
 
 .birthday-message-variable-row button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     flex: 0 0 auto;
+    min-height: 44px;
     padding: 0.45rem 0.65rem;
     color: #047857;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -288,8 +294,8 @@ dialog.modal.birthday-message-modal {
     justify-content: space-between;
     gap: 1rem;
     padding: 1rem 1.4rem;
-    background: #f8fafc;
-    border-top: 1px solid #e2e8f0;
+    background: var(--bg-hover);
+    border-top: 1px solid var(--border-color);
 }
 
 .birthday-message-actions > div {
@@ -298,7 +304,7 @@ dialog.modal.birthday-message-modal {
 }
 
 .birthday-message-actions button {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0.55rem 0.9rem;
     font: inherit;
     font-size: 0.76rem;
@@ -308,26 +314,25 @@ dialog.modal.birthday-message-modal {
 }
 
 .birthday-message-reset {
-    color: #64748b;
+    color: var(--text-muted);
     background: transparent;
     border: 0;
 }
 
 .birthday-message-reset:hover {
-    color: #0f172a;
+    color: var(--text-primary);
 }
 
 .birthday-message-cancel {
-    color: #334155;
+    color: var(--text-secondary);
     background: #fff;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--border-color);
 }
 
 .birthday-message-save {
     color: #fff;
-    background: linear-gradient(135deg, #10b981, #059669);
-    border: 1px solid #059669;
-    box-shadow: 0 5px 12px rgba(5, 150, 105, 0.2);
+    background: var(--primary);
+    border: 1px solid var(--primary);
 }
 
 .birthday-message-save:disabled {

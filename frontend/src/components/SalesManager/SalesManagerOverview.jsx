@@ -10,6 +10,8 @@ import {
     INSURANCE_TYPE_LABELS,
 } from '../../utils/dashboardHelpers';
 import { useAuth } from '../../context/AuthContext';
+import BrandShield from '../Common/BrandShield';
+import Icon from '../Common/Icon';
 import ExpiringPoliciesModal from './ExpiringPoliciesModal';
 import BirthdayMessageModal from './BirthdayMessageModal';
 import './SalesManagerOverview.css';
@@ -17,40 +19,27 @@ import './SalesManagerOverview.css';
 const PORTFOLIO_CARDS = [
     {
         id: 'health',
-        title: 'Health',
+        title: 'Health insurance',
         tagline: 'Policies & renewals',
-        accent: '#6366f1',
-        accentSoft: 'rgba(99, 102, 241, 0.12)',
-        icon: (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-            </svg>
-        ),
+        accent: '#45694b',
+        accentSoft: '#ebf2e8',
+        symbol: 'health',
     },
     {
         id: 'motor',
-        title: 'Motor',
+        title: 'Motor insurance',
         tagline: 'Vehicles & premiums',
-        accent: '#0d9488',
-        accentSoft: 'rgba(13, 148, 136, 0.12)',
-        icon: (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 17h14v-5H5v5zM5 12V7l3-3h8l3 3v5" />
-                <circle cx="7.5" cy="17" r="1.5" /><circle cx="16.5" cy="17" r="1.5" />
-            </svg>
-        ),
+        accent: '#316760',
+        accentSoft: '#e6f1ed',
+        symbol: 'motor',
     },
     {
         id: 'life',
-        title: 'Life',
+        title: 'Life insurance',
         tagline: 'Sum assured & proposals',
-        accent: '#db2777',
-        accentSoft: 'rgba(219, 39, 119, 0.12)',
-        icon: (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            </svg>
-        ),
+        accent: '#835b2b',
+        accentSoft: '#f5eddd',
+        symbol: 'life',
     },
 ];
 
@@ -94,26 +83,11 @@ const WhatsAppIcon = () => (
     </svg>
 );
 
-const MessageSettingsIcon = () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M4 5h16v11H7l-3 3V5Z" />
-        <path d="M8 9h8M8 12h5" />
-    </svg>
-);
-
-const CalendarIcon = () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="18" rx="2" />
-        <path d="M16 2v4M8 2v4M3 10h18" />
-    </svg>
-);
-
-const TasksIcon = () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M9 11l3 3L22 4" />
-        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-    </svg>
-);
+const focusPanel = (id) => {
+    const panel = document.getElementById(id);
+    panel?.focus({ preventScroll: true });
+    panel?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+};
 
 const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
     const { user } = useAuth();
@@ -234,203 +208,140 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
     return (
         <div className="sm-overview">
             <header className="sm-hero">
-                <div className="sm-hero-bg" aria-hidden="true">
-                    <span className="sm-hero-orb sm-hero-orb--1" />
-                    <span className="sm-hero-orb sm-hero-orb--2" />
-                    <span className="sm-hero-grid" />
-                </div>
+                <BrandShield className="sm-hero-shield" />
 
                 <div className="sm-hero-top">
-                    <div className="sm-hero-profile">
-                        <div className="sm-hero-avatar" aria-hidden="true">
-                            {getInitials(displayName)}
-                        </div>
-                        <div className="sm-hero-copy">
-                            <p className="sm-hero-eyebrow">{greeting}</p>
-                            <h1 className="sm-hero-title">{displayName}</h1>
-                            <span className="sm-hero-role">{roleLabel}</span>
-                        </div>
+                    <div className="sm-hero-copy">
+                        <p className="sm-hero-eyebrow">{greeting}</p>
+                        <h1 className="sm-hero-title">{displayName}</h1>
+                        <span className="sm-hero-role">{roleLabel}</span>
                     </div>
                     <div className="sm-hero-date" title={todayFull}>
-                        <CalendarIcon />
+                        <Icon name="calendar" />
                         <div>
                             <span className="sm-hero-date-day">{todayShort}</span>
                             <span className="sm-hero-date-year">{new Date().getFullYear()}</span>
                         </div>
                     </div>
                 </div>
+            </header>
 
-                <p className="sm-hero-tagline">
-                    Your portfolio at a glance — policies, renewals, birthdays, and team tasks.
-                </p>
-
-                <div className="sm-kpi-row">
-                    <div className="sm-kpi sm-kpi--primary">
+            <div className="sm-kpi-row">
+                <button type="button" className="sm-kpi sm-kpi--primary" onClick={() => focusPanel('sm-portfolio')}>
+                    <span className="sm-kpi-icon"><Icon name="document" /></span>
+                    <span className="sm-kpi-content">
                         <span className="sm-kpi-label">Total policies</span>
                         <span className="sm-kpi-value">{loading ? '—' : totalPolicies}</span>
-                    </div>
-                    <button
-                        type="button"
-                        className="sm-kpi sm-kpi--clickable sm-kpi--amber"
-                        onClick={() => document.getElementById('sm-birthdays-panel')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}
-                    >
+                    </span>
+                </button>
+                <button type="button" className="sm-kpi sm-kpi--amber" onClick={() => focusPanel('sm-birthdays-panel')}>
+                    <span className="sm-kpi-icon"><Icon name="calendar" /></span>
+                    <span className="sm-kpi-content">
                         <span className="sm-kpi-label">Birthdays</span>
                         <span className="sm-kpi-value">{loading ? '—' : birthdayCustomers.length}</span>
                         <span className="sm-kpi-hint">Next 7 days</span>
-                    </button>
-                    <button
-                        type="button"
-                        className={`sm-kpi sm-kpi--clickable sm-kpi--rose${criticalExpiring > 0 ? ' sm-kpi--alert' : ''}`}
-                        onClick={() => document.getElementById('sm-expiring-panel')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}
-                    >
+                    </span>
+                </button>
+                <button type="button" className="sm-kpi sm-kpi--rose" onClick={() => focusPanel('sm-expiring-panel')}>
+                    <span className="sm-kpi-icon"><Icon name="clock" /></span>
+                    <span className="sm-kpi-content">
                         <span className="sm-kpi-label">Expiring</span>
                         <span className="sm-kpi-value">{loading ? '—' : expiringPolicies.length}</span>
-                        <span className="sm-kpi-hint">{monthLabel}</span>
-                    </button>
-                    <button
-                        type="button"
-                        className={`sm-kpi sm-kpi--clickable sm-kpi--tasks${hasPendingTasks ? ' sm-kpi--alert' : ''}`}
-                        onClick={() => onNavigate('tasks')}
-                    >
+                        <span className="sm-kpi-hint">{criticalExpiring > 0 ? `${criticalExpiring} within 7 days` : monthLabel}</span>
+                    </span>
+                </button>
+                <button type="button" className="sm-kpi sm-kpi--tasks" onClick={() => onNavigate('tasks')}>
+                    <span className="sm-kpi-icon"><Icon name="tasks" /></span>
+                    <span className="sm-kpi-content">
                         <span className="sm-kpi-label">Pending tasks</span>
                         <span className="sm-kpi-value">{tasksLoading ? '—' : pendingTasks.length}</span>
-                        <span className="sm-kpi-hint">Needs action</span>
-                    </button>
-                </div>
-            </header>
+                    </span>
+                </button>
+            </div>
 
             <div className="sm-dashboard-body">
                 <section className="sm-section">
                     <div className="sm-section-head">
-                        <h2 className="sm-section-heading">Portfolio</h2>
-                        <p className="sm-section-sub">Jump into insurance modules</p>
-                    </div>
-
-                    <div className="sm-bento">
-                        <div className={`sm-bento-pending${hasPendingTasks ? ' sm-bento-pending--active' : ''}`}>
-                            <div className="sm-bento-pending-head">
-                                <div>
-                                    <span className="sm-bento-pending-label">Pending tasks</span>
-                                    <span className="sm-bento-pending-value">
-                                        {tasksLoading ? '—' : pendingTasks.length}
-                                    </span>
-                                    <span className="sm-bento-pending-unit">
-                                        {showSmView
-                                            ? 'waiting for your team'
-                                            : 'assigned to you'}
-                                    </span>
-                                </div>
-                                <button
-                                    type="button"
-                                    className="sm-bento-pending-cta"
-                                    onClick={() => onNavigate('tasks')}
-                                >
-                                    Open tasks
-                                </button>
-                            </div>
-
-                            {tasksLoading ? (
-                                <div className="sm-bento-pending-list">
-                                    {[1, 2, 3].map((i) => (
-                                        <div key={i} className="sm-skeleton-row sm-bento-pending-skeleton" />
-                                    ))}
-                                </div>
-                            ) : hasPendingTasks ? (
-                                <ul className="sm-bento-pending-list">
-                                    {visiblePendingTasks.map((task) => (
-                                        <li key={task._id} className="sm-bento-pending-item">
-                                            <span className="sm-bento-pending-pulse" aria-hidden="true" />
-                                            <div className="sm-bento-pending-item-body">
-                                                <span className="sm-bento-pending-item-title">{task.title}</span>
-                                                {showSmView && task.assignedTo && (
-                                                    <span className="sm-bento-pending-item-meta">
-                                                        {task.assignedTo.name || task.assignedTo.userId}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <span className="sm-bento-pending-chip">Pending</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            ) : (
-                                <div className="sm-bento-pending-empty">
-                                    <TasksIcon />
-                                    <p>No pending tasks right now</p>
-                                    <p>Add a task to get started</p>
-                                </div>
-                            )}
-
-                            {!tasksLoading && pendingTasks.length > PENDING_TASKS_VISIBLE_COUNT && (
-                                <button
-                                    type="button"
-                                    className="sm-bento-pending-view-all"
-                                    onClick={() => onNavigate('tasks')}
-                                >
-                                    View all {pendingTasks.length} tasks →
-                                </button>
-                            )}
-                        </div>
-
-                        {PORTFOLIO_CARDS.map(({ id, title, tagline, accent, accentSoft, icon }) => {
-                            const count = counts[id];
-                            const pct = getSharePercent(count);
-                            return (
-                                <button
-                                    key={id}
-                                    type="button"
-                                    className="sm-bento-card"
-                                    style={{ '--bento-accent': accent, '--bento-soft': accentSoft }}
-                                    onClick={() => onNavigate(id)}
-                                >
-                                    <span className="sm-bento-card-icon">{icon}</span>
-                                    <span className="sm-bento-card-title">{title}</span>
-                                    <span className="sm-bento-card-count">
-                                        {loading ? '—' : count}
-                                        <small>{count === 1 ? 'policy' : 'policies'}</small>
-                                    </span>
-                                    <span className="sm-bento-card-tagline">{tagline}</span>
-                                    <div className="sm-bento-progress" aria-hidden="true">
-                                        <span
-                                            className="sm-bento-progress-fill"
-                                            style={{ width: `${pct}%` }}
-                                        />
-                                    </div>
-                                    <span className="sm-bento-card-pct">{loading ? '' : `${pct}% of portfolio`}</span>
-                                    <span className="sm-bento-card-arrow" aria-hidden="true">→</span>
-                                </button>
-                            );
-                        })}
-
-                        <button
-                            type="button"
-                            className="sm-bento-card sm-bento-card--tasks"
-                            onClick={() => onNavigate('tasks')}
-                        >
-                            <span className="sm-bento-card-icon"><TasksIcon /></span>
-                            <span className="sm-bento-card-title">Tasks</span>
-                            <span className="sm-bento-card-count">
-                                {tasksLoading ? '—' : pendingTasks.length}
-                                <small>pending</small>
-                            </span>
-                            <span className="sm-bento-card-tagline">Team to-do & history</span>
-                            <span className="sm-bento-card-arrow" aria-hidden="true">→</span>
-                        </button>
-                    </div>
-                </section>
-
-                <section className="sm-section">
-                    <div className="sm-section-head">
-                        <h2 className="sm-section-heading">Insights</h2>
-                        <p className="sm-section-sub">Action items for this week and month</p>
+                        <h2 className="sm-section-heading">Follow-up</h2>
                     </div>
 
                     <div className="sm-insights-grid">
-                        <article id="sm-birthdays-panel" className="sm-panel sm-panel--birthdays">
+                        <article id="sm-expiring-panel" className="sm-panel sm-panel--expiring" aria-labelledby="sm-expiring-title" tabIndex={-1}>
                             <header className="sm-panel-header">
                                 <div className="sm-panel-brand">
-                                    <span className="sm-panel-icon sm-panel-icon--birthday" aria-hidden="true">🎂</span>
+                                    <span className="sm-panel-icon sm-panel-icon--expiring" aria-hidden="true"><Icon name="clock" /></span>
                                     <div>
-                                        <h3 className="sm-panel-title">Upcoming birthdays</h3>
+                                        <h3 id="sm-expiring-title" className="sm-panel-title">Expiring this month</h3>
+                                        <p className="sm-panel-subtitle">{monthLabel}</p>
+                                    </div>
+                                </div>
+                            </header>
+                            <div className="sm-panel-body">
+                                {loading ? (
+                                    <div className="sm-skeleton-list">
+                                        {[1, 2, 3].map((i) => (
+                                            <div key={i} className="sm-skeleton-row" />
+                                        ))}
+                                    </div>
+                                ) : topExpiring.length === 0 ? (
+                                    <div className="sm-empty-state">
+                                        <div className="sm-empty-graphic sm-empty-graphic--success"><Icon name="check" size={26} /></div>
+                                        <p className="sm-empty-title">No renewals due</p>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <ul className="sm-feed">
+                                            {topExpiring.map((item) => {
+                                                const daysLeft = getDaysUntil(item.endDate);
+                                                const urgency =
+                                                    daysLeft <= 7 ? 'critical' : daysLeft <= 14 ? 'warning' : 'normal';
+                                                return (
+                                                    <li key={item.id} className="sm-feed-item sm-feed-item--expiring">
+                                                        <div className="sm-feed-content">
+                                                            <span className="sm-feed-name">{item.name}</span>
+                                                            <span className="sm-feed-meta">
+                                                                {item.detail || '—'} · {formatDisplayDate(item.endDate)}
+                                                            </span>
+                                                        </div>
+                                                        <div className="sm-expiry-badges">
+                                                            <span className={`sm-urgency sm-urgency--${urgency}`}>
+                                                                {daysLeft === 0 ? 'Today' : daysLeft === 1 ? '1 day' : `${daysLeft}d`}
+                                                            </span>
+                                                            <span className={`sm-tag sm-tag--${item.type}`}>{item.label}</span>
+                                                        </div>
+                                                        <button
+                                                            type="button"
+                                                            className="sm-feed-action"
+                                                            onClick={() => handleOpenInsuranceTab(item.type)}
+                                                        >
+                                                            Open
+                                                        </button>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                        {expiringPolicies.length > 5 && (
+                                            <footer className="sm-panel-footer">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline btn-sm w-full"
+                                                    onClick={() => setShowExpiringModal(true)}
+                                                >
+                                                    View all {expiringPolicies.length} {expiringPolicies.length === 1 ? 'policy' : 'policies'}
+                                                </button>
+                                            </footer>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        </article>
+
+                        <article id="sm-birthdays-panel" className="sm-panel sm-panel--birthdays" aria-labelledby="sm-birthdays-title" tabIndex={-1}>
+                            <header className="sm-panel-header">
+                                <div className="sm-panel-brand">
+                                    <span className="sm-panel-icon sm-panel-icon--birthday" aria-hidden="true"><Icon name="birthday" /></span>
+                                    <div>
+                                        <h3 id="sm-birthdays-title" className="sm-panel-title">Upcoming birthdays</h3>
                                         <p className="sm-panel-subtitle">{birthdayWindowLabel}</p>
                                     </div>
                                 </div>
@@ -442,7 +353,7 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
                                         title="Manage birthday WhatsApp message"
                                         aria-label="Manage birthday WhatsApp message"
                                     >
-                                        <MessageSettingsIcon />
+                                        <Icon name="message" />
                                     </button>
                                     <span className="sm-panel-count sm-panel-count--amber">
                                         {loading ? '…' : birthdayCustomers.length}
@@ -458,7 +369,7 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
                                     </div>
                                 ) : birthdayCustomers.length === 0 ? (
                                     <div className="sm-empty-state">
-                                        <div className="sm-empty-graphic">🎈</div>
+                                        <div className="sm-empty-graphic"><Icon name="birthday" size={26} /></div>
                                         <p className="sm-empty-title">All clear</p>
                                         <p className="sm-empty-text">No birthdays in the next 7 days</p>
                                     </div>
@@ -524,84 +435,106 @@ const SalesManagerOverview = ({ onNavigate, refreshTrigger }) => {
                             </div>
                         </article>
 
-                        <article id="sm-expiring-panel" className="sm-panel sm-panel--expiring">
-                            <header className="sm-panel-header">
-                                <div className="sm-panel-brand">
-                                    <span className="sm-panel-icon sm-panel-icon--expiring" aria-hidden="true">⏰</span>
-                                    <div>
-                                        <h3 className="sm-panel-title">Expiring this month</h3>
-                                        <p className="sm-panel-subtitle">{monthLabel}</p>
-                                    </div>
+                        <article className={`sm-bento-pending${hasPendingTasks ? ' sm-bento-pending--active' : ''}`}>
+                            <div className="sm-bento-pending-head">
+                                <div>
+                                    <h3 className="sm-bento-pending-label">Pending tasks</h3>
+                                    <span className="sm-bento-pending-value">
+                                        {tasksLoading ? '—' : pendingTasks.length}
+                                    </span>
+                                    <span className="sm-bento-pending-unit">
+                                        {showSmView
+                                            ? 'waiting for your team'
+                                            : 'assigned to you'}
+                                    </span>
                                 </div>
-                                {!loading && expiringPolicies.length > 5 && (
-                                    <button
-                                        type="button"
-                                        className="sm-panel-link-btn"
-                                        onClick={() => setShowExpiringModal(true)}
-                                    >
-                                        View all
-                                    </button>
-                                )}
-                            </header>
-                            <div className="sm-panel-body">
-                                {loading ? (
-                                    <div className="sm-skeleton-list">
-                                        {[1, 2, 3].map((i) => (
-                                            <div key={i} className="sm-skeleton-row" />
-                                        ))}
-                                    </div>
-                                ) : topExpiring.length === 0 ? (
-                                    <div className="sm-empty-state">
-                                        <div className="sm-empty-graphic sm-empty-graphic--success">✓</div>
-                                        <p className="sm-empty-title">No renewals due</p>
-                                        <p className="sm-empty-text">Nothing expiring this month</p>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <ul className="sm-feed">
-                                            {topExpiring.map((item, index) => {
-                                                const daysLeft = getDaysUntil(item.endDate);
-                                                const urgency =
-                                                    daysLeft <= 7 ? 'critical' : daysLeft <= 14 ? 'warning' : 'normal';
-                                                return (
-                                                    <li key={item.id} className="sm-feed-item sm-feed-item--expiring">
-                                                        <span className={`sm-rank sm-rank--${urgency}`}>{index + 1}</span>
-                                                        <div className="sm-feed-content">
-                                                            <span className="sm-feed-name">{item.name}</span>
-                                                            <span className="sm-feed-meta">
-                                                                {item.detail || '—'} · {formatDisplayDate(item.endDate)}
-                                                            </span>
-                                                        </div>
-                                                        <span className={`sm-urgency sm-urgency--${urgency}`}>
-                                                            {daysLeft === 0 ? 'Today' : daysLeft === 1 ? '1 day' : `${daysLeft}d`}
-                                                        </span>
-                                                        <span className={`sm-tag sm-tag--${item.type}`}>{item.label}</span>
-                                                        <button
-                                                            type="button"
-                                                            className="sm-feed-action"
-                                                            onClick={() => handleOpenInsuranceTab(item.type)}
-                                                        >
-                                                            Open
-                                                        </button>
-                                                    </li>
-                                                );
-                                            })}
-                                        </ul>
-                                        {expiringPolicies.length > 5 && (
-                                            <footer className="sm-panel-footer">
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-primary btn-sm w-full"
-                                                    onClick={() => setShowExpiringModal(true)}
-                                                >
-                                                    View all {expiringPolicies.length} {expiringPolicies.length === 1 ? 'policy' : 'policies'}
-                                                </button>
-                                            </footer>
-                                        )}
-                                    </>
-                                )}
+                                <button
+                                    type="button"
+                                    className="sm-bento-pending-cta"
+                                    onClick={() => onNavigate('tasks')}
+                                >
+                                    Open tasks
+                                </button>
                             </div>
+
+                            {tasksLoading ? (
+                                <div className="sm-bento-pending-list">
+                                    {[1, 2, 3].map((i) => (
+                                        <div key={i} className="sm-skeleton-row sm-bento-pending-skeleton" />
+                                    ))}
+                                </div>
+                            ) : hasPendingTasks ? (
+                                <ul className="sm-bento-pending-list">
+                                    {visiblePendingTasks.map((task) => (
+                                        <li key={task._id} className="sm-bento-pending-item">
+                                            <span className="sm-bento-pending-pulse" aria-hidden="true" />
+                                            <div className="sm-bento-pending-item-body">
+                                                <span className="sm-bento-pending-item-title">{task.title}</span>
+                                                {showSmView && task.assignedTo && (
+                                                    <span className="sm-bento-pending-item-meta">
+                                                        {task.assignedTo.name || task.assignedTo.userId}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <span className="sm-bento-pending-chip">Pending</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <div className="sm-bento-pending-empty">
+                                    <Icon name="tasks" />
+                                    <p>No pending tasks right now</p>
+                                </div>
+                            )}
+
+                            {!tasksLoading && pendingTasks.length > PENDING_TASKS_VISIBLE_COUNT && (
+                                <button
+                                    type="button"
+                                    className="sm-bento-pending-view-all"
+                                    onClick={() => onNavigate('tasks')}
+                                >
+                                    View all {pendingTasks.length} tasks <Icon name="arrow" size={15} />
+                                </button>
+                            )}
                         </article>
+                    </div>
+                </section>
+
+                <section id="sm-portfolio" className="sm-section" aria-labelledby="sm-portfolio-title" tabIndex={-1}>
+                    <div className="sm-section-head">
+                        <h2 id="sm-portfolio-title" className="sm-section-heading">Portfolio</h2>
+                    </div>
+
+                    <div className="sm-bento">
+                        {PORTFOLIO_CARDS.map(({ id, title, tagline, accent, accentSoft, symbol }) => {
+                            const count = counts[id];
+                            const pct = getSharePercent(count);
+                            return (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    className="sm-bento-card"
+                                    style={{ '--bento-accent': accent, '--bento-soft': accentSoft }}
+                                    onClick={() => onNavigate(id)}
+                                >
+                                    <span className="sm-bento-card-icon"><Icon name={symbol} /></span>
+                                    <span className="sm-bento-card-title">{title}</span>
+                                    <span className="sm-bento-card-count">
+                                        {loading ? '—' : count}
+                                        <small>{count === 1 ? 'policy' : 'policies'}</small>
+                                    </span>
+                                    <span className="sm-bento-card-tagline">{tagline}</span>
+                                    <div className="sm-bento-progress" aria-hidden="true">
+                                        <span
+                                            className="sm-bento-progress-fill"
+                                            style={{ width: `${pct}%` }}
+                                        />
+                                    </div>
+                                    <span className="sm-bento-card-pct">{loading ? '' : `${pct}% of portfolio`}</span>
+                                    <span className="sm-bento-card-arrow"><Icon name="arrow" size={19} /></span>
+                                </button>
+                            );
+                        })}
                     </div>
                 </section>
             </div>

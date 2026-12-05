@@ -1,25 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Icon from '../Common/Icon';
 import './LandingPage.css';
 
 const apkFilename = 'IMSYSTEM-android app.apk';
 const apkUrl = `${import.meta.env.BASE_URL}downloads/${encodeURIComponent(apkFilename)}`;
-
-const iconPaths = {
-    arrow: 'M4 12h15m-6-6 6 6-6 6',
-    diagonal: 'M6 18 18 6M8 6h10v10',
-    download: 'M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4',
-    grid: 'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z',
-    health: 'M3 12h4l3-6 4 12 3-6h4',
-    motor: 'M5 17v2m14-2v2M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v4H3zm0 0h18M7 15h1m8 0h1',
-    life: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Zm-3-10 2 2 4-4',
-    tasks: 'M9 11l3 3 8-8m0 7v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',
-    calendar: 'M7 3v4m10-4v4M4 10h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2 9h2m4 0h2m-8 3h2',
-    document: 'M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10m-7-7v7h7m-7-7 7 7M8 14h8m-8 3h5',
-    phone: 'M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 15h2',
-    menu: 'M4 7h16M4 12h16M4 17h16',
-    close: 'm6 6 12 12M18 6 6 18',
-};
 
 const policyTypes = [
     { key: 'health', name: 'Health', count: 48, description: 'Keep policyholder details, providers, premiums, and renewal dates together.' },
@@ -38,23 +23,6 @@ const sampleRenewals = [
     { initials: 'NS', name: 'Neha Shah', type: 'Motor', date: '15 Jun' },
     { initials: 'RP', name: 'Riya Patel', type: 'Life', date: '19 Jun' },
 ];
-
-const Icon = ({ name, size = 20, className }) => (
-    <svg
-        className={className}
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.65"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-    >
-        <path d={iconPaths[name]} />
-    </svg>
-);
 
 const Brand = ({ onClick }) => (
     <Link className="lp-brand" to="/" onClick={onClick}>

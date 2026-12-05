@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Icon from './Icon';
 import Modal from './Modal';
 
 const ConfirmAction = ({ title, message, action, destructive, onClose, onConfirm }) => {
@@ -28,6 +29,9 @@ const ConfirmAction = ({ title, message, action, destructive, onClose, onConfirm
                     Cancel
                 </button>
                 <button type="submit" className={`btn ${destructive ? 'btn-danger' : 'btn-primary'}`} disabled={pending}>
+                    {pending
+                        ? <span className="spinner spinner-sm" aria-hidden="true" />
+                        : <Icon name={destructive ? 'delete' : 'check'} size={16} />}
                     {pending ? 'Working…' : action}
                 </button>
             </form>

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import Icon from '../Common/Icon';
 import Modal from '../Common/Modal';
 import {
     DEFAULT_BIRTHDAY_MESSAGE_TEMPLATE,
@@ -41,10 +42,7 @@ const BirthdayMessageModalContent = ({ template, onSave, onClose }) => {
         <Modal className="birthday-message-modal" labelledBy="birthday-message-title" onClose={onClose}>
         <header className="birthday-message-header">
             <div className="birthday-message-header-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                    <path d="M4 5h16v11H7l-3 3V5Z" />
-                    <path d="M8 9h8M8 12h5" />
-                </svg>
+                <Icon name="message" />
             </div>
             <div>
                 <span className="birthday-message-eyebrow">WhatsApp template</span>
@@ -57,9 +55,7 @@ const BirthdayMessageModalContent = ({ template, onSave, onClose }) => {
                 onClick={onClose}
                 aria-label="Close"
             >
-                <svg viewBox="0 0 24 24">
-                    <path d="m6 6 12 12M18 6 6 18" />
-                </svg>
+                <Icon name="close" />
             </button>
         </header>
 
@@ -88,16 +84,14 @@ const BirthdayMessageModalContent = ({ template, onSave, onClose }) => {
                             <p>Insert this wherever the customer’s name should appear.</p>
                         </div>
                         <button type="button" onClick={insertCustomerName}>
-                            <span aria-hidden="true">＋</span>
+                            <Icon name="plus" size={15} />
                             {CUSTOMER_NAME_TOKEN}
                         </button>
                     </div>
 
                     {!hasCustomerName && (
                         <div className="birthday-message-notice">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M12 9v4m0 4h.01M10.3 4.6 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0Z" />
-                            </svg>
+                            <Icon name="warning" />
                             Add {CUSTOMER_NAME_TOKEN} to personalize the message.
                         </div>
                     )}

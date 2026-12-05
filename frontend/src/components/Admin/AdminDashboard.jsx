@@ -1,3 +1,4 @@
+import Icon from '../Common/Icon';
 import Modal from '../Common/Modal';
 import ConfirmAction from '../Common/ConfirmAction';
 import { useState, useEffect, useRef } from 'react';
@@ -102,7 +103,7 @@ const AdminDashboard = () => {
     };
 
     return (
-        <div>
+        <div className="admin-workspace">
             <Navbar />
 
             <main className="container">
@@ -116,7 +117,7 @@ const AdminDashboard = () => {
                         className="btn btn-primary admin-create-btn"
                         onClick={() => setShowModal(true)}
                     >
-                        + Create Sales Manager
+                        <Icon name="plus" size={18} /> Create Sales Manager
                     </button>
                 </div>
 

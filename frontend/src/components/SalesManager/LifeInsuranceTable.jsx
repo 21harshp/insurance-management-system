@@ -1,5 +1,6 @@
 import TableRegion from '../Common/TableRegion';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import PolicyRowActions from './PolicyRowActions';
 import PolicyFilters from './PolicyFilters';
 import { lifeInsuranceAPI, staffAPI } from '../../services/api';
 import { successMessage } from '../../utils/message';
@@ -166,7 +167,7 @@ const LifeInsuranceTable = ({ refreshTrigger, onEdit }) => {
                 onReset={handleReset}
                 onClearMonth={handleClearMonth}
                 onExport={handleExport}
-                canExport={!loading && !loadError && policies.length > 0}
+                resultCount={loading || loadError ? null : policies.length}
             />
 
             {loading ? (
@@ -180,7 +181,7 @@ const LifeInsuranceTable = ({ refreshTrigger, onEdit }) => {
                     <button type="button" className="btn btn-outline" onClick={fetchPolicies}>Retry</button>
                 </div>
             ) : policies.length === 0 ? (
-                <div className="text-center text-muted" style={{ padding: '2rem' }}>
+                <div className="empty-state">
                     No policies found
                 </div>
             ) : (
@@ -215,7 +216,7 @@ const LifeInsuranceTable = ({ refreshTrigger, onEdit }) => {
                                                     <div style={{ fontWeight: 500 }}>
                                                         {policy.policyHolderName}
                                                         {policy.addedByStaffId && (
-                                                            <span className="badge" style={{ marginLeft: '0.5rem', fontSize: '0.65rem', backgroundColor: '#e0e7ff', color: '#4f46e5' }}>
+                                                            <span className="badge badge-primary policy-creator-badge">
                                                                 Staff: {policy.addedByStaffName || policy.addedByStaffId}
                                                             </span>
                                                         )}
@@ -226,7 +227,7 @@ const LifeInsuranceTable = ({ refreshTrigger, onEdit }) => {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td role="cell"><span className="policy-cell-label" aria-hidden="true">Mobile</span><div className="policy-cell-value">{policy.mobileNumber}</div></td>
+                                        <td role="cell" className="policy-contact-cell"><span className="policy-cell-label" aria-hidden="true">Mobile</span><div className="policy-cell-value">{policy.mobileNumber}</div></td>
                                         <td role="cell">
                                             <span className="policy-cell-label" aria-hidden="true">Plan/Term/PPT</span>
                                             <div className="policy-cell-value">
@@ -238,61 +239,22 @@ const LifeInsuranceTable = ({ refreshTrigger, onEdit }) => {
                                         <td role="cell"><span className="policy-cell-label" aria-hidden="true">Premium</span><div className="policy-cell-value">{formatCurrency(policy.premiumAmount)}</div></td>
                                         <td role="cell"><span className="policy-cell-label" aria-hidden="true">Sum Assured</span><div className="policy-cell-value">{formatCurrency(policy.sumAssured)}</div></td>
                                         <td role="cell" className="policy-actions-cell">
-                                            <div className="policy-cell-value">
-                                                <div className="table-row-actions">
-                                                    <button
-                                                        className="btn btn-sm btn-outline"
-                                                        aria-expanded={expandedRow === policy._id}
-                                                        onClick={() => toggleRowExpansion(policy._id)}
-                                                    >
-                                                        {expandedRow === policy._id ? 'Hide details' : 'Details'}
-                                                    </button>
-                                                    {policy.document && (
-                                                        <a
-                                                            href={policy.document}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="btn btn-sm btn-outline"
-                                                        >
-                                                            Doc
-                                                        </a>
-                                                    )}
-                                                    {policy.proposalForm && (
-                                                        <a
-                                                            href={policy.proposalForm}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="btn btn-sm btn-outline"
-                                                        >
-                                                            Proposal
-                                                        </a>
-                                                    )}
-                                                    <button
-                                                        className="btn btn-icon btn-outline"
-                                                        onClick={() => onEdit(policy)}
-                                                        title="Edit policy"
-                                                        aria-label="Edit policy"
-                                                    >
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                                                            <path fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" d="m13.5 6.5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z" />
-                                                        </svg>
-                                                    </button>
-                                                    <button
-                                                        className="btn btn-icon btn-danger-outline"
-                                                        onClick={() => handleDelete(policy)}
-                                                        title="Delete policy"
-                                                        aria-label="Delete policy"
-                                                    >
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                                                            <path fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" d="M3 6h18M9 6V4h6v2m4 0-1 15H6L5 6m5 4v7m4-7v7" />
-                                                        </svg>
-                                                    </button>
-                                                </div>
-                                            </div>
+                                            <PolicyRowActions
+                                                expanded={expandedRow === policy._id}
+                                                detailsId={`life-details-${policy._id}`}
+                                                policyName={policy.policyHolderName}
+                                                onToggleDetails={() => toggleRowExpansion(policy._id)}
+                                                onEdit={() => onEdit(policy)}
+                                                onDelete={() => handleDelete(policy)}
+                                                documents={[
+                                                    { label: 'Policy document', url: policy.document },
+                                                    { label: 'Proposal form', url: policy.proposalForm },
+                                                ].filter(({ url }) => url)}
+                                            />
                                         </td>
                                     </tr>
                                     {expandedRow === policy._id && (
-                                        <tr className="policy-details-row" role="row">
+                                        <tr id={`life-details-${policy._id}`} className="policy-details-row" role="row">
                                             <td colSpan="7" role="cell">
                                                 <div className="policy-details-grid">
                                                     <div>

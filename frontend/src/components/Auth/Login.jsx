@@ -1,24 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import BrandShield from '../Common/BrandShield';
+import Icon from '../Common/Icon';
 import './Login.css';
-
-const LoginIcon = ({ children, size = 20, className }) => (
-    <svg
-        className={className}
-        viewBox="0 0 24 24"
-        width={size}
-        height={size}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-    >
-        {children}
-    </svg>
-);
 
 const Login = () => {
     const [userId, setUserId] = useState('');
@@ -62,18 +47,13 @@ const Login = () => {
                     />
                 </Link>
                 <Link to="/" className="login-back">
-                    <LoginIcon size={18}><path d="M19 12H5m6-6-6 6 6 6" /></LoginIcon>
+                    <Icon name="arrowLeft" size={18} />
                     Back to home
                 </Link>
             </header>
 
             <aside className="login-context">
-                <svg className="login-shield" viewBox="0 0 420 550" fill="none" aria-hidden="true">
-                    <path d="M210 2 418 78v166c0 134-68 233-208 304C70 477 2 378 2 244V78L210 2Z" />
-                    <path d="M210 52 374 110v134c0 104-54 186-164 245C100 430 46 348 46 244V110l164-58Z" />
-                    <path d="m210 101 120 40v103c0 76-40 138-120 183-80-45-120-107-120-183V141l120-40Z" />
-                    <path className="login-shield-check" d="m145 251 49 50 90-104" />
-                </svg>
+                <BrandShield className="login-shield" />
                 <div className="login-context-copy">
                     <p className="login-context-title">Policies, clients and renewals, all in one place.</p>
                     <p>Sign in to pick up where you left off.</p>
@@ -89,10 +69,7 @@ const Login = () => {
 
                     {error && (
                         <div className="login-error" role="alert">
-                            <LoginIcon size={19}>
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="M12 8v4m0 4h.01" />
-                            </LoginIcon>
+                            <Icon name="warning" size={19} />
                             <span>{error}</span>
                         </div>
                     )}
@@ -101,10 +78,7 @@ const Login = () => {
                         <div className="login-field">
                             <label htmlFor="login-user">User ID</label>
                             <div className="login-input-wrap">
-                                <LoginIcon className="login-field-icon">
-                                    <circle cx="12" cy="8" r="3.25" />
-                                    <path d="M5.5 20v-1.25A4.75 4.75 0 0 1 10.25 14h3.5a4.75 4.75 0 0 1 4.75 4.75V20" />
-                                </LoginIcon>
+                                <Icon name="user" className="login-field-icon" />
                                 <input
                                     id="login-user"
                                     name="username"
@@ -124,10 +98,7 @@ const Login = () => {
                         <div className="login-field">
                             <label htmlFor="login-password">Password</label>
                             <div className="login-input-wrap login-password">
-                                <LoginIcon className="login-field-icon">
-                                    <rect x="5.5" y="11" width="13" height="9" rx="2" />
-                                    <path d="M8 11V8a4 4 0 0 1 8 0v3m-4 4v1.5" />
-                                </LoginIcon>
+                                <Icon name="lock" className="login-field-icon" />
                                 <input
                                     id="login-password"
                                     name="password"
@@ -146,11 +117,7 @@ const Login = () => {
                                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                                     aria-controls="login-password"
                                 >
-                                    <LoginIcon>
-                                        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
-                                        <circle cx="12" cy="12" r="2.5" />
-                                        {showPassword && <path d="M3 3l18 18" />}
-                                    </LoginIcon>
+                                    <Icon name={showPassword ? 'eyeOff' : 'eye'} />
                                 </button>
                             </div>
                         </div>
@@ -159,16 +126,13 @@ const Login = () => {
                             {loading ? (
                                 <><span className="login-spinner" aria-hidden="true" /> Signing in…</>
                             ) : (
-                                <>Sign in <LoginIcon size={18}><path d="M5 12h14m-6-6 6 6-6 6" /></LoginIcon></>
+                                <>Sign in <Icon name="arrow" size={18} /></>
                             )}
                         </button>
                     </form>
 
                     <p className="login-help">
-                        <LoginIcon size={17}>
-                            <circle cx="12" cy="12" r="9" />
-                            <path d="M12 11v5m0-8h.01" />
-                        </LoginIcon>
+                        <Icon name="info" size={17} />
                         <span>For password assistance, contact your administrator.</span>
                     </p>
                 </div>

@@ -1,3 +1,4 @@
+import Icon from '../Common/Icon';
 import Modal from '../Common/Modal';
 import { useRef, useState } from 'react';
 import Navbar from '../Common/Navbar';
@@ -32,7 +33,6 @@ const SalesManagerDashboard = () => {
     const [refreshTrigger, setRefreshTrigger] = useState(0);
 
     const isInsuranceTab = ['health', 'motor', 'life'].includes(activeTab);
-    const isTasksTab = activeTab === 'tasks';
     const insuranceLabel = INSURANCE_LABELS[activeTab];
     const policyDialogTitle = {
         create: `Create New ${insuranceLabel} Policy`,
@@ -82,7 +82,7 @@ const SalesManagerDashboard = () => {
     };
 
     return (
-        <div>
+        <div className="insurance-workspace">
             <Navbar
                 onChangePassword={() => setShowChangePassword(true)}
                 activeTab={activeTab}
@@ -103,56 +103,37 @@ const SalesManagerDashboard = () => {
                         />
                     </div>
                 ) : activeTab === 'staff' ? (
-                    <div className="dashboard-table-full">
-                        <div className="card">
-                            <StaffManagement />
-                        </div>
-                    </div>
-                ) : isTasksTab ? (
-                    <div className="dashboard-table-full">
-                        <div className="card">
-                            <TaskManagement onTasksChange={bumpDashboardRefresh} />
-                        </div>
-                    </div>
+                    <StaffManagement />
+                ) : activeTab === 'tasks' ? (
+                    <TaskManagement onTasksChange={bumpDashboardRefresh} />
                 ) : (
                     <>
-                        <div className="dashboard-header">
+                        <header className="workspace-page-heading">
                             <h1>{insuranceLabel} Insurance</h1>
-                        </div>
-                        <div className="dashboard-table-full">
-                            <div className="card">
-                                <div className="card-header card-header-with-actions">
-                                    <h3 className="card-title">
-                                        {insuranceLabel} Insurance Policies
-                                    </h3>
-                                    <button
-                                        className="btn btn-primary btn-sm"
-                                        onClick={handleCreatePolicy}
-                                    >
-                                        + Add New Policy
-                                    </button>
-                                </div>
-
-                                {activeTab === 'health' ? (
-                                    <HealthInsuranceTable
-                                        refreshTrigger={refreshTrigger}
-                                        onRenew={handleRenew}
-                                        onEdit={handleEdit}
-                                    />
-                                ) : activeTab === 'motor' ? (
-                                    <MotorInsuranceTable
-                                        refreshTrigger={refreshTrigger}
-                                        onRenew={handleRenew}
-                                        onEdit={handleEdit}
-                                    />
-                                ) : activeTab === 'life' ? (
-                                    <LifeInsuranceTable
-                                        refreshTrigger={refreshTrigger}
-                                        onEdit={handleEdit}
-                                    />
-                                ) : null}
-                            </div>
-                        </div>
+                            <button type="button" className="btn btn-primary" onClick={handleCreatePolicy}>
+                                <Icon name="plus" size={18} /> Add New Policy
+                            </button>
+                        </header>
+                        <section className="card workspace-card" aria-label={`${insuranceLabel} insurance policies`}>
+                            {activeTab === 'health' ? (
+                                <HealthInsuranceTable
+                                    refreshTrigger={refreshTrigger}
+                                    onRenew={handleRenew}
+                                    onEdit={handleEdit}
+                                />
+                            ) : activeTab === 'motor' ? (
+                                <MotorInsuranceTable
+                                    refreshTrigger={refreshTrigger}
+                                    onRenew={handleRenew}
+                                    onEdit={handleEdit}
+                                />
+                            ) : activeTab === 'life' ? (
+                                <LifeInsuranceTable
+                                    refreshTrigger={refreshTrigger}
+                                    onEdit={handleEdit}
+                                />
+                            ) : null}
+                        </section>
                     </>
                 )}
             </main>

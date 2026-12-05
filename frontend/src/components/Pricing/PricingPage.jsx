@@ -1,28 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import Icon from '../Common/Icon';
 import './PricingPage.css';
 
 const PricingPage = () => {
     const [isAnnual, setIsAnnual] = useState(false);
-    const [scrolled, setScrolled] = useState(false);
-
-    // Navbar scroll effect
-    useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 50);
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
     return (
         <div className="pricing-page">
             {/* Navigation */}
-            <nav className={`pricing-nav ${scrolled ? 'scrolled' : ''}`}>
+            <nav className="pricing-nav" aria-label="Main navigation">
                 <Link className="pricing-nav-logo" to="/">
-                    <img src="/navbar.jpg" alt="Insurance Management System home" />
+                    <img src={`${import.meta.env.BASE_URL}navbar-green.png`} alt="Insurance Management System home" width="769" height="233" />
                 </Link>
                 <div className="pricing-nav-actions">
-                    <Link className="pricing-nav-btn" to="/"><span aria-hidden="true">←</span> Home</Link>
-                    <Link className="pricing-nav-cta" to="/login">Sign In <span aria-hidden="true">→</span></Link>
+                    <Link className="pricing-nav-btn" to="/"><Icon name="arrowLeft" size={16} /> Home</Link>
+                    <Link className="pricing-nav-cta" to="/login">Sign In <Icon name="arrow" size={16} /></Link>
                 </div>
             </nav>
 
@@ -35,31 +27,22 @@ const PricingPage = () => {
                     </p>
                 </div>
 
-                <div className="pricing-toggle">
-                    <span className={`pricing-toggle-label ${!isAnnual ? 'active' : ''}`}>Monthly</span>
-                    <button
-                        type="button"
-                        role="switch"
-                        aria-label="Annual billing"
-                        aria-checked={isAnnual}
-                        className={`pricing-switch ${isAnnual ? 'annual' : ''}`}
-                        onClick={() => setIsAnnual(!isAnnual)}
-                    >
-                        <span className="pricing-switch-knob" />
+                <div className="pricing-toggle" role="group" aria-label="Billing period">
+                    <button type="button" aria-pressed={!isAnnual} onClick={() => setIsAnnual(false)}>Monthly</button>
+                    <button type="button" aria-pressed={isAnnual} onClick={() => setIsAnnual(true)}>
+                        Annual <span className="pricing-save-badge">Save 18%</span>
                     </button>
-                    <span className={`pricing-toggle-label ${isAnnual ? 'active' : ''}`}>Annual</span>
-                    <span className="pricing-save-badge">Save 18%</span>
                 </div>
 
                 <div className="pricing-grid">
                     {/* Professional Plan */}
                     <div className="pricing-card">
                         <div className="pricing-icon">
-                            <img src="/Professional.png" alt="Professional Plan" />
+                            <img src={`${import.meta.env.BASE_URL}Professional.png`} alt="" width="512" height="512" decoding="async" />
                         </div>
-                        <h3 className="pricing-plan-name">Professional</h3>
+                        <h2 className="pricing-plan-name">Professional</h2>
                         <p className="pricing-plan-desc">Ideal for teams and growing businesses with full coverage needs.</p>
-                        <div className="pricing-price-wrapper">
+                        <div className="pricing-price-wrapper" aria-live="polite">
                             <div className="pricing-price">
                                 <span className="pricing-currency">₹</span>
                                 <span className="pricing-amount">{isAnnual ? '819' : '999'}</span>
@@ -68,14 +51,11 @@ const PricingPage = () => {
                             {isAnnual && <div className="pricing-original">₹999/mo</div>}
                         </div>
                         <ul className="pricing-features">
-                            <li><span className="pricing-check" aria-hidden="true">✓</span> Unlimited policies</li>
-                            <li><span className="pricing-check" aria-hidden="true">✓</span> Health, Motor & Life</li>
-                            <li><span className="pricing-check" aria-hidden="true">✓</span> Advanced analytics</li>
-                            <li><span className="pricing-check" aria-hidden="true">✓</span> Priority support</li>
-                            <li><span className="pricing-check" aria-hidden="true">✓</span> Claim management</li>
-                            <li><span className="pricing-check" aria-hidden="true">✓</span> Team collaboration</li>
+                            {['Unlimited policies', 'Health, Motor & Life', 'Advanced analytics', 'Priority support', 'Claim management', 'Team collaboration'].map((feature) => (
+                                <li key={feature}><Icon name="check" size={16} /> {feature}</li>
+                            ))}
                         </ul>
-                        <Link className="pricing-btn pricing-btn-primary" to="/login">Get Started</Link>
+                        <Link className="pricing-btn pricing-btn-primary" to="/login">Get Started <Icon name="arrow" size={17} /></Link>
                     </div>
                 </div>
             </main>

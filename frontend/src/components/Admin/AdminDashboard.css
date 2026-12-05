@@ -1,6 +1,52 @@
-/* ═══════════════════════════════════════════════════════════════
-   Admin Dashboard Layout
-   ═══════════════════════════════════════════════════════════════ */
+.admin-workspace {
+    --primary: #235842;
+    --primary-dark: #143d2e;
+    --primary-light: #4d826a;
+    --accent: #235842;
+    --bg-primary: #f3f6f4;
+    --bg-tertiary: #edf3ef;
+    --bg-hover: #f5f8f6;
+    --border-color: #dbe5de;
+    --text-primary: #182820;
+    --text-muted: #53675d;
+    min-height: 100dvh;
+    color: var(--text-primary);
+    background: #f3f6f4;
+}
+
+.admin-workspace .navbar {
+    background: rgb(255 255 255 / 96%);
+    border-color: var(--border-color);
+    box-shadow: none;
+}
+
+.admin-workspace .navbar-avatar,
+.admin-workspace .btn-primary,
+.admin-workspace .btn-accent {
+    background: var(--primary);
+    box-shadow: none;
+}
+
+.admin-workspace :is(.btn-primary, .btn-accent):hover:not(:disabled) {
+    background: var(--primary-dark);
+    box-shadow: none;
+    transform: none;
+}
+
+.admin-workspace .btn-outline {
+    border-color: #bfd0c4;
+}
+
+.admin-workspace .btn-outline:hover:not(:disabled) {
+    color: var(--primary-dark);
+    background: var(--bg-tertiary);
+    border-color: var(--primary-light);
+}
+
+.admin-workspace .badge-primary {
+    color: var(--primary-dark);
+    background: var(--bg-tertiary);
+}
 
 .admin-header {
     display: flex;
@@ -16,6 +62,7 @@
 }
 
 .admin-create-btn {
+    min-height: 44px;
     white-space: nowrap;
     padding: 0.6rem 1.2rem;
     font-size: 0.9rem;
@@ -28,9 +75,9 @@
 .admin-count-badge {
     font-size: 0.78rem;
     font-weight: 600;
-    background: rgba(99, 102, 241, 0.15);
+    background: var(--bg-tertiary);
     color: var(--primary-dark);
-    border: 1px solid rgba(99, 102, 241, 0.25);
+    border: 1px solid var(--border-color);
     border-radius: 999px;
     padding: 0.2rem 0.7rem;
 }

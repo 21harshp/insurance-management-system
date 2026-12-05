@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Modal from './Modal';
+import Icon from './Icon';
 import './DeleteConfirmModal.css';
 
 const DeleteConfirmModalContent = ({
@@ -29,9 +30,7 @@ const DeleteConfirmModalContent = ({
         <Modal className="delete-confirm-modal" labelledBy="delete-confirm-title" describedBy="delete-confirm-description" onClose={handleClose} busy={loading}>
         <div className="delete-confirm-header">
             <div className="delete-confirm-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="26" height="26">
-                    <path d="M3 6h18M9 6V4h6v2m4 0-1 15H6L5 6m4 4v7m6-7v7" />
-                </svg>
+                <Icon name="delete" size={26} />
             </div>
             <div className="delete-confirm-heading">
                 <span className="delete-confirm-eyebrow">Permanent action</span>
@@ -44,9 +43,7 @@ const DeleteConfirmModalContent = ({
                 disabled={loading}
                 aria-label="Close"
             >
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                    <path d="m6 6 12 12M18 6 6 18" />
-                </svg>
+                <Icon name="close" size={20} />
             </button>
         </div>
 
@@ -56,18 +53,13 @@ const DeleteConfirmModalContent = ({
             </p>
 
             <div className="delete-confirm-warning">
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                    <path d="M12 9v4m0 4h.01M10.3 4.6 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0Z" />
-                </svg>
+                <Icon name="warning" size={18} />
                 <span>This entry cannot be recovered after deletion.</span>
             </div>
 
             {error && (
                 <div className="delete-confirm-error" role="alert">
-                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M12 7v6m0 4h.01" />
-                    </svg>
+                    <Icon name="info" size={18} />
                     <span>{error}</span>
                 </div>
             )}
@@ -77,10 +69,7 @@ const DeleteConfirmModalContent = ({
                     <label htmlFor="delete-confirm-password">Login password</label>
                     <span className="delete-confirm-hint">Required for security verification</span>
                     <div className="delete-confirm-input-wrap">
-                        <svg className="delete-confirm-lock" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
-                            <rect x="4" y="10" width="16" height="11" rx="2" />
-                            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                        </svg>
+                        <Icon name="lock" size={19} className="delete-confirm-lock" />
                         <input
                             id="delete-confirm-password"
                             type={showPassword ? 'text' : 'password'}
@@ -97,18 +86,10 @@ const DeleteConfirmModalContent = ({
                             className="delete-confirm-password-toggle"
                             onClick={() => setShowPassword((visible) => !visible)}
                             aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            aria-controls="delete-confirm-password"
                             disabled={loading}
                         >
-                            {showPassword ? (
-                                <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
-                                    <path d="m3 3 18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 4.2A10.8 10.8 0 0 1 12 4c5.5 0 9 5.5 9 5.5a16 16 0 0 1-2.1 2.7M6.6 6.6C4.3 8 3 10 3 10s3.5 5.5 9 5.5a9.8 9.8 0 0 0 3-.5" />
-                                </svg>
-                            ) : (
-                                <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
-                                    <path d="M3 12s3.5-5.5 9-5.5S21 12 21 12s-3.5 5.5-9 5.5S3 12 3 12Z" />
-                                    <circle cx="12" cy="12" r="2.5" />
-                                </svg>
-                            )}
+                            <Icon name={showPassword ? 'eyeOff' : 'eye'} size={19} />
                         </button>
                     </div>
                 </div>
@@ -134,9 +115,7 @@ const DeleteConfirmModalContent = ({
                             </>
                         ) : (
                             <>
-                                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                                    <path d="M3 6h18M9 6V4h6v2m4 0-1 15H6L5 6" />
-                                </svg>
+                                <Icon name="delete" size={18} />
                                 Delete permanently
                             </>
                         )}

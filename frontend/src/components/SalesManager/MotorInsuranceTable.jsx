@@ -1,5 +1,6 @@
 import TableRegion from '../Common/TableRegion';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import PolicyRowActions from './PolicyRowActions';
 import PolicyFilters from './PolicyFilters';
 import { motorInsuranceAPI, staffAPI } from '../../services/api';
 import { successMessage } from '../../utils/message';
@@ -175,7 +176,7 @@ const MotorInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
                 onReset={handleReset}
                 onClearMonth={handleClearMonth}
                 onExport={handleExport}
-                canExport={!loading && !loadError && policies.length > 0}
+                resultCount={loading || loadError ? null : policies.length}
             />
 
             {loading ? (
@@ -189,7 +190,7 @@ const MotorInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
                     <button type="button" className="btn btn-outline" onClick={fetchPolicies}>Retry</button>
                 </div>
             ) : policies.length === 0 ? (
-                <div className="text-center text-muted" style={{ padding: '2rem' }}>
+                <div className="empty-state">
                     No policies found
                 </div>
             ) : (
@@ -225,7 +226,7 @@ const MotorInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
                                                     <div style={{ fontWeight: 500 }}>
                                                         {policy.policyHolderName}
                                                         {policy.addedByStaffId && (
-                                                            <span className="badge" style={{ marginLeft: '0.5rem', fontSize: '0.65rem', backgroundColor: '#e0e7ff', color: '#4f46e5' }}>
+                                                            <span className="badge badge-primary policy-creator-badge">
                                                                 Staff: {policy.addedByStaffName || policy.addedByStaffId}
                                                             </span>
                                                         )}
@@ -236,10 +237,10 @@ const MotorInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td role="cell"><span className="policy-cell-label" aria-hidden="true">Mobile</span><div className="policy-cell-value">{policy.mobileNumber}</div></td>
+                                        <td role="cell" className="policy-contact-cell"><span className="policy-cell-label" aria-hidden="true">Mobile</span><div className="policy-cell-value">{policy.mobileNumber}</div></td>
                                         <td role="cell"><span className="policy-cell-label" aria-hidden="true">Company</span><div className="policy-cell-value">{policy.insuranceCompanyName}</div></td>
                                         <td role="cell"><span className="policy-cell-label" aria-hidden="true">Start Date</span><div className="policy-cell-value">{formatDate(policy.policyStartDate)}</div></td>
-                                        <td role="cell">
+                                        <td role="cell" className="policy-date-cell">
                                             <span className="policy-cell-label" aria-hidden="true">End Date</span>
                                             <div className="policy-cell-value">
                                                 <span className={
@@ -253,59 +254,20 @@ const MotorInsuranceTable = ({ refreshTrigger, onRenew, onEdit }) => {
                                         </td>
                                         <td role="cell"><span className="policy-cell-label" aria-hidden="true">Premium</span><div className="policy-cell-value">{policy.premiumAmount == null ? '—' : `₹${policy.premiumAmount.toLocaleString('en-IN')}`}</div></td>
                                         <td role="cell" className="policy-actions-cell">
-                                            <div className="policy-cell-value">
-                                                <div className="table-row-actions">
-                                                    <button
-                                                        className="btn btn-sm btn-outline"
-                                                        aria-expanded={expandedRow === policy._id}
-                                                        onClick={() => toggleRowExpansion(policy._id)}
-                                                    >
-                                                        {expandedRow === policy._id ? 'Hide details' : 'Details'}
-                                                    </button>
-                                                    {policy.policyCopyLink?.trim() && (
-                                                        <a
-                                                            href={policy.policyCopyLink.trim()}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="btn btn-sm btn-outline"
-                                                        >
-                                                            View
-                                                        </a>
-                                                    )}
-                                                    {shouldShowRenewButton(policy.policyEndDate) && (
-                                                        <button
-                                                            className="btn btn-sm btn-accent"
-                                                            onClick={() => onRenew(policy)}
-                                                        >
-                                                            Renew
-                                                        </button>
-                                                    )}
-                                                    <button
-                                                        className="btn btn-icon btn-outline"
-                                                        onClick={() => onEdit(policy)}
-                                                        title="Edit policy"
-                                                        aria-label="Edit policy"
-                                                    >
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                                                            <path fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" d="m13.5 6.5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z" />
-                                                        </svg>
-                                                    </button>
-                                                    <button
-                                                        className="btn btn-icon btn-danger-outline"
-                                                        onClick={() => handleDelete(policy)}
-                                                        title="Delete policy"
-                                                        aria-label="Delete policy"
-                                                    >
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                                                            <path fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" d="M3 6h18M9 6V4h6v2m4 0-1 15H6L5 6m5 4v7m4-7v7" />
-                                                        </svg>
-                                                    </button>
-                                                </div>
-                                            </div>
+                                            <PolicyRowActions
+                                                expanded={expandedRow === policy._id}
+                                                detailsId={`motor-details-${policy._id}`}
+                                                policyName={policy.policyHolderName}
+                                                onToggleDetails={() => toggleRowExpansion(policy._id)}
+                                                onEdit={() => onEdit(policy)}
+                                                onDelete={() => handleDelete(policy)}
+                                                onRenew={shouldShowRenewButton(policy.policyEndDate) ? () => onRenew(policy) : undefined}
+                                                documents={policy.policyCopyLink?.trim() ? [{ label: 'Policy document', url: policy.policyCopyLink.trim() }] : undefined}
+                                            />
                                         </td>
                                     </tr>
                                     {expandedRow === policy._id && (
-                                        <tr className="policy-details-row" role="row">
+                                        <tr id={`motor-details-${policy._id}`} className="policy-details-row" role="row">
                                             <td colSpan="8" role="cell">
                                                 <div className="policy-details-grid">
                                                     <div>

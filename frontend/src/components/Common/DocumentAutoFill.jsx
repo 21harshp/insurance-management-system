@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { extractAPI } from '../../services/api';
+import Icon from './Icon';
 import './DocumentAutoFill.css';
 
 const DocumentAutoFill = ({ insuranceType, onFieldsExtracted }) => {
@@ -38,9 +39,7 @@ const DocumentAutoFill = ({ insuranceType, onFieldsExtracted }) => {
         <section className="document-autofill" aria-label="Document autofill">
             <div className="document-autofill-description">
                 <span className="document-autofill-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M8 14h8m-8 3h5m5-14v6m-3-3h6" />
-                    </svg>
+                    <Icon name="document" size={22} />
                 </span>
                 <div>
                     <h3>Autofill from a document</h3>
@@ -53,6 +52,7 @@ const DocumentAutoFill = ({ insuranceType, onFieldsExtracted }) => {
                 onClick={() => inputRef.current?.click()}
                 disabled={extracting}
             >
+                {extracting ? <span className="spinner spinner-sm" aria-hidden="true" /> : <Icon name="upload" size={16} />}
                 {extracting ? 'Analyzing…' : 'Upload document'}
             </button>
             <input

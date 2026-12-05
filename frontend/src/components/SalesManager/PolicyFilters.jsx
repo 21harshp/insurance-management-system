@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import Icon from '../Common/Icon';
 import './PolicyFilters.css';
 
 const PolicyFilters = ({
     search, month, creator, staff, onSearchChange, onMonthChange, onCreatorChange,
-    onApply, onReset, onClearMonth, onExport, canExport,
+    onApply, onReset, onClearMonth, onExport, resultCount,
 }) => {
     const [exporting, setExporting] = useState(false);
     const [exportError, setExportError] = useState(false);
@@ -54,9 +55,7 @@ const PolicyFilters = ({
                     />
                     {month && (
                         <button type="button" className="btn btn-icon btn-outline" onClick={onClearMonth} aria-label="Clear month">
-                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                                <path d="m6 6 12 12M18 6 6 18" />
-                            </svg>
+                            <Icon name="close" size={18} />
                         </button>
                     )}
                 </div>
@@ -76,8 +75,13 @@ const PolicyFilters = ({
             <div className="policy-filter-actions">
                 <button type="submit" className="btn btn-primary">Search</button>
                 <button type="button" className="btn btn-outline" onClick={onReset}>Reset</button>
-                <button type="button" className="btn btn-outline" onClick={downloadExcel} disabled={!canExport || exporting}>
-                    <img src="/excel_icon.png" alt="" width="20" height="20" />
+            </div>
+            <div className="policy-filter-results">
+                <p className="policy-result-count" role="status">
+                    {resultCount == null ? '' : `${resultCount} ${resultCount === 1 ? 'policy' : 'policies'} found`}
+                </p>
+                <button type="button" className="btn btn-outline" onClick={downloadExcel} disabled={!resultCount || exporting}>
+                    <img src={`${import.meta.env.BASE_URL}excel_icon.png`} alt="" width="20" height="20" decoding="async" />
                     {exporting ? 'Exporting…' : 'Export to Excel'}
                 </button>
             </div>

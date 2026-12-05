@@ -1,3 +1,7 @@
+.selector-group {
+    display: none;
+}
+
 .insurance-selector {
     display: flex;
     gap: 0.25rem;

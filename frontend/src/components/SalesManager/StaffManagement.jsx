@@ -1,3 +1,4 @@
+import Icon from '../Common/Icon';
 import TableRegion from '../Common/TableRegion';
 import Modal from '../Common/Modal';
 import ConfirmAction from '../Common/ConfirmAction';
@@ -104,9 +105,9 @@ const StaffManagement = () => {
 
     return (
         <div className="staff-management">
-            <div className="staff-header">
+            <header className="workspace-page-heading">
                 <div>
-                    <h1 className="staff-title">Manage Staff Accounts</h1>
+                    <h1>Staff Accounts</h1>
                     {maxStaffAllowed === 0 ? (
                         <p className="text-muted">Staff creation is not enabled for your account. Contact admin to enable this feature.</p>
                     ) : (
@@ -127,92 +128,94 @@ const StaffManagement = () => {
                         disabled={!canCreateStaff}
                         title={!canCreateStaff ? 'Staff limit reached' : ''}
                     >
-                        + Create Staff
+                        <Icon name="plus" size={18} /> Create Staff
                     </button>
                 )}
-            </div>
+            </header>
 
-            {error && (
-                <div className="table-status">
-                    <p role="alert">{error}</p>
-                    <button type="button" className="btn btn-outline" onClick={fetchStaff}>Retry</button>
-                </div>
-            )}
+            <section className="card workspace-card" aria-label="Staff records">
+                {error && (
+                    <div className="table-status">
+                        <p role="alert">{error}</p>
+                        <button type="button" className="btn btn-outline" onClick={fetchStaff}>Retry</button>
+                    </div>
+                )}
 
-            {staffList.length === 0 ? (!error && (
-                <div className="empty-state">
-                    No staff members found.
-                </div>
-            )) : (
-                <TableRegion className="staff-table-wrapper" label="Staff accounts">
-                    <table className="staff-table compact-record-table" role="table">
-                        <thead role="rowgroup">
-                            <tr role="row">
-                                <th scope="col" role="columnheader">Staff ID</th>
-                                <th scope="col" role="columnheader">Name</th>
-                                <th scope="col" role="columnheader">Created Date</th>
-                                <th scope="col" role="columnheader">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody role="rowgroup">
-                            {staffList.map((staff) => (
-                                <tr role="row" key={staff._id}>
-                                    <td role="cell"><span className="record-label" aria-hidden="true">Staff ID</span><span className="badge">{staff.userId}</span></td>
-                                    <td role="cell" className="record-primary">{staff.name || <em className="text-muted">—</em>}</td>
-                                    <td role="cell"><span className="record-label" aria-hidden="true">Created date</span>{new Date(staff.createdAt).toLocaleDateString()}</td>
-                                    <td role="cell" className="record-actions">
-                                        <div className="staff-actions">
-                                            {resetId === staff._id ? (
-                                                <>
-                                                    <input
-                                                        type="password"
-                                                        className="form-input staff-inline-input"
-                                                        placeholder="New password"
-                                                        aria-label={`New password for ${staff.userId}`}
-                                                        autoComplete="new-password"
-                                                        disabled={resetting}
-                                                        value={newPassword}
-                                                        onChange={(e) => setNewPassword(e.target.value)}
-                                                    />
-                                                    <button
-                                                        className="btn btn-sm btn-accent"
-                                                        onClick={() => handleResetPassword(staff._id)}
-                                                        disabled={resetting}
-                                                    >
-                                                        {resetting ? 'Saving…' : 'Save password'}
-                                                    </button>
-                                                    <button
-                                                        className="btn btn-sm btn-outline"
-                                                        onClick={() => { setResetId(''); setNewPassword(''); }}
-                                                        disabled={resetting}
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <button
-                                                        className="btn btn-sm btn-outline"
-                                                        onClick={() => { setResetId(staff._id); setNewPassword(''); }}
-                                                    >
-                                                        Reset Password
-                                                    </button>
-                                                    <button
-                                                        className="btn btn-sm btn-danger-outline"
-                                                        onClick={() => setDeleteId(staff._id)}
-                                                    >
-                                                        Delete
-                                                    </button>
-                                                </>
-                                            )}
-                                        </div>
-                                    </td>
+                {staffList.length === 0 ? (!error && (
+                    <div className="empty-state">
+                        No staff members found.
+                    </div>
+                )) : (
+                    <TableRegion className="staff-table-wrapper" label="Staff accounts">
+                        <table className="staff-table compact-record-table" role="table">
+                            <thead role="rowgroup">
+                                <tr role="row">
+                                    <th scope="col" role="columnheader">Staff ID</th>
+                                    <th scope="col" role="columnheader">Name</th>
+                                    <th scope="col" role="columnheader">Created Date</th>
+                                    <th scope="col" role="columnheader">Actions</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </TableRegion>
-            )}
+                            </thead>
+                            <tbody role="rowgroup">
+                                {staffList.map((staff) => (
+                                    <tr role="row" key={staff._id}>
+                                        <td role="cell"><span className="record-label" aria-hidden="true">Staff ID</span><span className="badge">{staff.userId}</span></td>
+                                        <td role="cell" className="record-primary">{staff.name || <em className="text-muted">—</em>}</td>
+                                        <td role="cell"><span className="record-label" aria-hidden="true">Created date</span>{new Date(staff.createdAt).toLocaleDateString()}</td>
+                                        <td role="cell" className="record-actions">
+                                            <div className="staff-actions">
+                                                {resetId === staff._id ? (
+                                                    <>
+                                                        <input
+                                                            type="password"
+                                                            className="form-input staff-inline-input"
+                                                            placeholder="New password"
+                                                            aria-label={`New password for ${staff.userId}`}
+                                                            autoComplete="new-password"
+                                                            disabled={resetting}
+                                                            value={newPassword}
+                                                            onChange={(e) => setNewPassword(e.target.value)}
+                                                        />
+                                                        <button
+                                                            className="btn btn-sm btn-accent"
+                                                            onClick={() => handleResetPassword(staff._id)}
+                                                            disabled={resetting}
+                                                        >
+                                                            {resetting ? 'Saving…' : 'Save password'}
+                                                        </button>
+                                                        <button
+                                                            className="btn btn-sm btn-outline"
+                                                            onClick={() => { setResetId(''); setNewPassword(''); }}
+                                                            disabled={resetting}
+                                                        >
+                                                            Cancel
+                                                        </button>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <button
+                                                            className="btn btn-sm btn-outline"
+                                                            onClick={() => { setResetId(staff._id); setNewPassword(''); }}
+                                                        >
+                                                            <Icon name="key" size={16} /> Reset Password
+                                                        </button>
+                                                        <button
+                                                            className="btn btn-sm btn-danger-outline"
+                                                            onClick={() => setDeleteId(staff._id)}
+                                                        >
+                                                            <Icon name="delete" size={16} /> Delete
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </TableRegion>
+                )}
+            </section>
 
             {deleteId && (
                 <ConfirmAction

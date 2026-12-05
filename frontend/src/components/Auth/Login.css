@@ -112,7 +112,7 @@
 .login-shield path:nth-child(2) { stroke-opacity: 0.29; }
 .login-shield path:nth-child(3) { stroke-opacity: 0.23; }
 
-.login-shield .login-shield-check {
+.login-shield path:last-child {
     stroke: #638750;
     stroke-opacity: 1;
     stroke-width: 6;

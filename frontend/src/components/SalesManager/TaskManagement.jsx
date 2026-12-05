@@ -1,3 +1,4 @@
+import Icon from '../Common/Icon';
 import TableRegion from '../Common/TableRegion';
 import Modal from '../Common/Modal';
 import ConfirmAction from '../Common/ConfirmAction';
@@ -143,12 +144,14 @@ const TaskManagement = ({ onTasksChange }) => {
         return new Date(date).toLocaleString();
     };
 
+    const showTaskActions = isSalesManager || listTab === 'history';
+
     return (
         <div className="task-management">
-            <div className="task-header">
+            <header className="workspace-page-heading">
                 <div>
-                    <h1 className="task-title">Task Management</h1>
-                    <p className="text-muted task-subtitle">
+                    <h1>Task Management</h1>
+                    <p>
                         {isSalesManager
                             ? 'Create tasks for your team. Confirm staff-completed tasks to move them to history.'
                             : 'View and update your assigned tasks.'}
@@ -163,151 +166,156 @@ const TaskManagement = ({ onTasksChange }) => {
                             setShowCreateModal(true);
                         }}
                     >
-                        + Create Task
+                        <Icon name="plus" size={18} /> Create Task
                     </button>
                 )}
-            </div>
+            </header>
 
-            <div className="task-toolbar">
-                <div className="task-list-tabs" role="group" aria-label="Task lists">
-                    <button
-                        type="button"
-                        aria-pressed={listTab === 'todo'}
-                        className={`task-list-tab${listTab === 'todo' ? ' active' : ''}`}
-                        onClick={() => setListTab('todo')}
-                    >
-                        To Do
-                    </button>
-                    <button
-                        type="button"
-                        aria-pressed={listTab === 'history'}
-                        className={`task-list-tab${listTab === 'history' ? ' active' : ''}`}
-                        onClick={() => setListTab('history')}
-                    >
-                        History
-                    </button>
+            <section className="card workspace-card" aria-label="Task records">
+                <div className="task-toolbar">
+                    <div className="task-list-tabs" role="group" aria-label="Task lists">
+                        <button
+                            type="button"
+                            aria-pressed={listTab === 'todo'}
+                            className={`task-list-tab${listTab === 'todo' ? ' active' : ''}`}
+                            onClick={() => setListTab('todo')}
+                        >
+                            To Do
+                        </button>
+                        <button
+                            type="button"
+                            aria-pressed={listTab === 'history'}
+                            className={`task-list-tab${listTab === 'history' ? ' active' : ''}`}
+                            onClick={() => setListTab('history')}
+                        >
+                            History
+                        </button>
+                    </div>
+
+                    {isSalesManager && listTab === 'todo' && staffList.length > 0 && (
+                        <select
+                            aria-label="Filter by staff member"
+                            className="form-input task-staff-filter"
+                            value={staffFilter}
+                            onChange={(e) => setStaffFilter(e.target.value)}
+                        >
+                            <option value="">All staff</option>
+                            {staffList.map((s) => (
+                                <option key={s._id} value={s._id}>
+                                    {s.name ? `${s.name} (${s.userId})` : s.userId}
+                                </option>
+                            ))}
+                        </select>
+                    )}
                 </div>
 
-                {isSalesManager && listTab === 'todo' && staffList.length > 0 && (
-                    <select
-                        aria-label="Filter by staff member"
-                        className="form-input task-staff-filter"
-                        value={staffFilter}
-                        onChange={(e) => setStaffFilter(e.target.value)}
-                    >
-                        <option value="">All staff</option>
-                        {staffList.map((s) => (
-                            <option key={s._id} value={s._id}>
-                                {s.name ? `${s.name} (${s.userId})` : s.userId}
-                            </option>
-                        ))}
-                    </select>
-                )}
-            </div>
-
-            {loading ? (
-                <div className="table-status" role="status">
-                    <span className="spinner spinner-sm" aria-hidden="true" />
-                    Loading tasks…
-                </div>
-            ) : loadError ? (
-                <div className="table-status">
-                    <p role="alert">Tasks could not be loaded.</p>
-                    <button type="button" className="btn btn-outline" onClick={fetchTasks}>Retry</button>
-                </div>
-            ) : tasks.length === 0 ? (
-                <div className="empty-state">
-                    {listTab === 'history' ? 'No completed tasks in history yet.' : 'No tasks yet. Create one to get started.'}
-                </div>
-            ) : (
-                <TableRegion className="task-table-wrapper" label="Tasks">
-                    <table className="task-table compact-record-table" role="table">
-                        <thead role="rowgroup">
-                            <tr role="row">
-                                <th scope="col" role="columnheader">Title</th>
-                                {isSalesManager && <th scope="col" role="columnheader">Assigned To</th>}
-                                <th scope="col" role="columnheader">Status</th>
-                                <th scope="col" role="columnheader">Created By</th>
-                                <th scope="col" role="columnheader">Updated</th>
-                                <th scope="col" role="columnheader">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody role="rowgroup">
-                            {tasks.map((task) => (
-                                <tr role="row" key={task._id} className={task.awaitingSmConfirmation ? 'task-row-awaiting' : ''}>
-                                    <td role="cell" className="record-primary">
-                                        <div className="task-cell-title">{task.title}</div>
-                                        {task.description && (
-                                            <div className="task-cell-desc">{task.description}</div>
-                                        )}
-                                    </td>
-                                    {isSalesManager && (
-                                        <td role="cell"><span className="record-label" aria-hidden="true">Assigned to</span>
-                                            <span className="badge">
-                                                {task.assignedTo?.name || task.assignedTo?.userId || '—'}
-                                            </span>
+                {loading ? (
+                    <div className="table-status" role="status">
+                        <span className="spinner spinner-sm" aria-hidden="true" />
+                        Loading tasks…
+                    </div>
+                ) : loadError ? (
+                    <div className="table-status">
+                        <p role="alert">Tasks could not be loaded.</p>
+                        <button type="button" className="btn btn-outline" onClick={fetchTasks}>Retry</button>
+                    </div>
+                ) : tasks.length === 0 ? (
+                    <div className="empty-state">
+                        {listTab === 'history' ? 'No completed tasks in history yet.' : 'No tasks yet. Create one to get started.'}
+                    </div>
+                ) : (
+                    <TableRegion className="task-table-wrapper" label="Tasks">
+                        <table className="task-table compact-record-table" role="table">
+                            <thead role="rowgroup">
+                                <tr role="row">
+                                    <th scope="col" role="columnheader">Title</th>
+                                    {isSalesManager && <th scope="col" role="columnheader">Assigned To</th>}
+                                    <th scope="col" role="columnheader">Status</th>
+                                    <th scope="col" role="columnheader">Created By</th>
+                                    <th scope="col" role="columnheader">Updated</th>
+                                    {showTaskActions && <th scope="col" role="columnheader">{listTab === 'history' ? 'Closed' : 'Actions'}</th>}
+                                </tr>
+                            </thead>
+                            <tbody role="rowgroup">
+                                {tasks.map((task) => (
+                                    <tr role="row" key={task._id} className={task.awaitingSmConfirmation ? 'task-row-awaiting' : ''}>
+                                        <td role="cell" className="record-primary">
+                                            <div className="task-cell-title">{task.title}</div>
+                                            {task.description && (
+                                                <div className="task-cell-desc">{task.description}</div>
+                                            )}
                                         </td>
-                                    )}
-                                    <td role="cell"><span className="record-label" aria-hidden="true">Status</span>
-                                        {!isSalesManager && listTab === 'todo' ? (
-                                            <select
-                                                aria-label={`Status for ${task.title}`}
-                                                className="form-input task-status-select"
-                                                value={task.status}
-                                                onChange={(e) => handleStatusChange(task._id, e.target.value)}
-                                            >
-                                                {STATUS_OPTIONS.map((opt) => (
-                                                    <option key={opt.value} value={opt.value}>
-                                                        {opt.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        ) : (
-                                            <span className={`task-status-badge status-${task.status}`}>
-                                                {statusLabel(task.status)}
-                                                {task.awaitingSmConfirmation && isSalesManager && (
-                                                    <span className="task-awaiting-label"> · Awaiting you</span>
-                                                )}
-                                            </span>
+                                        {isSalesManager && (
+                                            <td role="cell"><span className="record-label" aria-hidden="true">Assigned to</span>
+                                                <span className="badge">
+                                                    {task.assignedTo?.name || task.assignedTo?.userId || '—'}
+                                                </span>
+                                            </td>
                                         )}
-                                    </td>
-                                    <td role="cell"><span className="record-label" aria-hidden="true">Created by</span>
-                                        {task.createdBy?.name || task.createdBy?.userId || '—'}
-                                    </td>
-                                    <td role="cell"><span className="record-label" aria-hidden="true">Updated</span>{formatDate(task.updatedAt)}</td>
-                                    <td role="cell" className="record-actions">
-                                        <div className="task-actions">
-                                            {isSalesManager && listTab === 'todo' && task.awaitingSmConfirmation && (
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-sm btn-accent"
-                                                    onClick={() => setConfirmation({ id: task._id, archive: true })}
+                                        <td role="cell"><span className="record-label" aria-hidden="true">Status</span>
+                                            {!isSalesManager && listTab === 'todo' ? (
+                                                <select
+                                                    aria-label={`Status for ${task.title}`}
+                                                    className="form-input task-status-select"
+                                                    value={task.status}
+                                                    onChange={(e) => handleStatusChange(task._id, e.target.value)}
                                                 >
-                                                    Confirm Done
-                                                </button>
-                                            )}
-                                            {isSalesManager && listTab === 'todo' && !task.isArchived && (
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-sm btn-danger"
-                                                    onClick={() => setConfirmation({ id: task._id, archive: false })}
-                                                >
-                                                    Delete
-                                                </button>
-                                            )}
-                                            {listTab === 'history' && task.archivedAt && (
-                                                <span className="text-muted task-archived-date">
-                                                    Closed {formatDate(task.archivedAt)}
+                                                    {STATUS_OPTIONS.map((opt) => (
+                                                        <option key={opt.value} value={opt.value}>
+                                                            {opt.label}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            ) : (
+                                                <span className={`task-status-badge status-${task.status}`}>
+                                                    {statusLabel(task.status)}
+                                                    {task.awaitingSmConfirmation && isSalesManager && (
+                                                        <span className="task-awaiting-label"> · Awaiting you</span>
+                                                    )}
                                                 </span>
                                             )}
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </TableRegion>
-            )}
+                                        </td>
+                                        <td role="cell"><span className="record-label" aria-hidden="true">Created by</span>
+                                            {task.createdBy?.name || task.createdBy?.userId || '—'}
+                                        </td>
+                                        <td role="cell"><span className="record-label" aria-hidden="true">Updated</span>{formatDate(task.updatedAt)}</td>
+                                        {showTaskActions && (
+                                            <td role="cell" className="record-actions">
+                                                <div className="task-actions">
+                                                    {isSalesManager && listTab === 'todo' && task.awaitingSmConfirmation && (
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-sm btn-accent"
+                                                            onClick={() => setConfirmation({ id: task._id, archive: true })}
+                                                        >
+                                                            <Icon name="check" size={16} /> Confirm Done
+                                                        </button>
+                                                    )}
+                                                    {isSalesManager && listTab === 'todo' && !task.isArchived && (
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-sm btn-danger-outline"
+                                                            onClick={() => setConfirmation({ id: task._id, archive: false })}
+                                                        >
+                                                            <Icon name="delete" size={16} /> Delete
+                                                        </button>
+                                                    )}
+                                                    {listTab === 'history' && task.archivedAt && (
+                                                        <span className="text-muted task-archived-date">
+                                                            <span className="record-label" aria-hidden="true">Closed</span>
+                                                            {formatDate(task.archivedAt)}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        )}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </TableRegion>
+                )}
+            </section>
 
             {confirmation && (
                 <ConfirmAction

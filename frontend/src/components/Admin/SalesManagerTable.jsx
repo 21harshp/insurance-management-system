@@ -1,3 +1,4 @@
+import Icon from '../Common/Icon';
 import TableRegion from '../Common/TableRegion';
 import { useState, useRef, useCallback } from 'react';
 import { errorMessage } from '../../utils/message';
@@ -170,8 +171,8 @@ const SalesManagerTable = ({ salesManagers, onPasswordReset, onToggleStatus, onU
                         <th scope="col" role="columnheader">Last Login</th>
                         <th scope="col" role="columnheader">Notes</th>
                         <th scope="col" role="columnheader">Staff</th>
-                        <th scope="col" role="columnheader">Actions</th>
                         <th scope="col" role="columnheader">Created</th>
+                        <th scope="col" role="columnheader" className="sm-account-actions">Actions</th>
                     </tr>
                 </thead>
                 <tbody role="rowgroup">
@@ -352,8 +353,14 @@ const SalesManagerTable = ({ salesManagers, onPasswordReset, onToggleStatus, onU
                                 </div>
                             </td>
 
+                            {/* Created date */}
+                            <td className="sm-date-cell" role="cell">
+                                <span className="sm-account-field-label" aria-hidden="true">Created</span>
+                                {formatDate(manager.createdAt)}
+                            </td>
+
                             {/* Actions */}
-                            <td className="sm-account-wide" role="cell">
+                            <td className="sm-account-wide sm-account-actions" role="cell">
                                 <span className="sm-account-field-label" aria-hidden="true">Actions</span>
                                 <div className="sm-actions-cell">
                                     {editingProfile[manager._id] ? (
@@ -405,45 +412,35 @@ const SalesManagerTable = ({ salesManagers, onPasswordReset, onToggleStatus, onU
                                     ) : (
                                         <>
                                             <button
-                                                className="sm-icon-btn sm-icon-btn--edit"
+                                                type="button"
+                                                className="btn btn-sm btn-outline"
                                                 onClick={() => startEditProfile(manager)}
-                                                title="Edit"
-                                                aria-label="Edit"
+                                                aria-label={`Edit profile for ${manager.userId}`}
                                             >
-                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                    <path d="m13.5 6.5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z" />
-                                                </svg>
+                                                <Icon name="edit" size={16} /> Edit
                                             </button>
                                             <button
-                                                className="sm-icon-btn sm-icon-btn--reset"
+                                                type="button"
+                                                className="btn btn-sm btn-outline"
                                                 onClick={() => { setResetId(manager._id); setNewPassword(''); }}
-                                                title="Reset password"
-                                                aria-label="Reset password"
+                                                aria-label={`Reset password for ${manager.userId}`}
                                             >
-                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                    <path d="M13.5 9.5a5 5 0 1 0-5 5l2 .5 2 2h2v2h3v-3l-5-5Z" />
-                                                </svg>
+                                                <Icon name="key" size={16} /> Reset password
                                             </button>
                                             <button
-                                                className="sm-icon-btn sm-icon-btn--delete"
+                                                type="button"
+                                                className="btn btn-icon btn-danger-outline"
                                                 onClick={() => onDelete(manager._id)}
-                                                title="Delete Sales Manager"
-                                                aria-label="Delete Sales Manager"
+                                                title="Delete sales manager"
+                                                aria-label={`Delete sales manager ${manager.userId}`}
                                             >
-                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                    <path d="M3 6h18M9 6V4h6v2m4 0-1 15H6L5 6m5 4v7m4-7v7" />
-                                                </svg>
+                                                <Icon name="delete" size={17} />
                                             </button>
                                         </>
                                     )}
                                 </div>
                             </td>
 
-                            {/* Created date */}
-                            <td className="sm-date-cell" role="cell">
-                                <span className="sm-account-field-label" aria-hidden="true">Created</span>
-                                {formatDate(manager.createdAt)}
-                            </td>
                         </tr>
                     ))}
                 </tbody>
