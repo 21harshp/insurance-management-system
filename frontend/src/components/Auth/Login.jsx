@@ -67,6 +67,19 @@ const Login = () => {
                 </Link>
             </header>
 
+            <aside className="login-context">
+                <svg className="login-shield" viewBox="0 0 420 550" fill="none" aria-hidden="true">
+                    <path d="M210 2 418 78v166c0 134-68 233-208 304C70 477 2 378 2 244V78L210 2Z" />
+                    <path d="M210 52 374 110v134c0 104-54 186-164 245C100 430 46 348 46 244V110l164-58Z" />
+                    <path d="m210 101 120 40v103c0 76-40 138-120 183-80-45-120-107-120-183V141l120-40Z" />
+                    <path className="login-shield-check" d="m145 251 49 50 90-104" />
+                </svg>
+                <div className="login-context-copy">
+                    <p className="login-context-title">Policies, clients and renewals, all in one place.</p>
+                    <p>Sign in to pick up where you left off.</p>
+                </div>
+            </aside>
+
             <main className="login-layout">
                 <div className="login-card">
                     <div className="login-header">
@@ -151,9 +164,14 @@ const Login = () => {
                         </button>
                     </form>
 
-                    <p className="login-help">For password assistance, contact your administrator.</p>
+                    <p className="login-help">
+                        <LoginIcon size={17}>
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 11v5m0-8h.01" />
+                        </LoginIcon>
+                        <span>For password assistance, contact your administrator.</span>
+                    </p>
                 </div>
-                <div className="login-visual" aria-hidden="true" />
             </main>
         </div>
     );
