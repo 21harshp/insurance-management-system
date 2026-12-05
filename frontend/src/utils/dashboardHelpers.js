@@ -184,7 +184,7 @@ export const INSURANCE_TYPE_LABELS = {
     life: 'Life',
 };
 
-/** Normalize mobile for wa.me (defaults 10-digit numbers to India +91) */
+/** Normalize mobile for WhatsApp (defaults 10-digit numbers to India +91) */
 export const formatWhatsAppNumber = (mobile) => {
     if (!mobile) return null;
     const digits = String(mobile).replace(/\D/g, '');
@@ -216,5 +216,6 @@ export const getBirthdayWhatsAppUrl = (customerName, mobile, template) => {
     const phone = formatWhatsAppNumber(mobile);
     if (!phone) return null;
     const message = getBirthdayWhatsAppMessage(customerName, template);
-    return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    // The wa.me redirect can corrupt emoji in prefilled messages.
+    return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
 };
